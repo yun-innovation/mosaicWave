@@ -59,7 +59,7 @@ The restore is an exact replacement of the site's data:
 
 1. Refuses if `library.db` is in use, the archive is not a mosaicWave site archive, its site or library schema is **newer** than this app, or either folder lacks free space.
 2. Extracts into two staging folders, each next to where its data will go: `.restore-staging-app-<time>` beside `library.db` (the site file and `accounts/`, in the app data folder) and `.restore-staging-data-<time>` in the data folder (`libraries/` and `blobs/`, which can be a NAS share). Every member name is checked (no `..`, no absolute or drive paths; only `library.db`, `accounts/{id}/library.db`, `libraries/`, `blobs/`), the databases in the archive must match the manifest's `user_ids`, and CRCs are verified while streaming.
-3. Checks the staged databases (`integrity_check`, tables present, versions supported), rewrites each `root_uri` to this machine's data folder, and compares asset, album and file counts with the manifest.
+3. Checks the staged databases (`integrity_check`, tables present, versions supported), keeps each `root_uri` portable (`mw-data:libraries/<id>`, expanded against this machine's data folder when read), and compares asset, album and file counts with the manifest.
 4. Moves the current `library.db`, `accounts/`, `libraries/` and `blobs/` aside as `*.before-restore-<time>`, moves the staged data into place, and rolls everything back if any step fails.
 
 An archive from an older app version is upgraded by the normal [schema steps](schema.md#schema-versions) the next time the API starts (site file at startup, each library when first opened, with the usual `library.db.pre-v{N}` copy).

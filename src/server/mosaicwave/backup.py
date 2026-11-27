@@ -109,6 +109,8 @@ def _snapshot_library(
         version = int(con.execute("PRAGMA user_version").fetchone()[0])
         outside = 0
         for source_id, uri in list(con.execute("SELECT id, root_uri FROM source")):
+            if isinstance(uri, str) and uri.startswith(DATA_PREFIX):
+                continue  # already portable: a user's own library is stored that way
             try:
                 rel = Path(uri).resolve().relative_to(libraries)
             except (ValueError, OSError):

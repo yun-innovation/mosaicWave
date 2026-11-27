@@ -166,7 +166,7 @@ def test_an_archive_restores_into_a_different_account(tmp_path: Path) -> None:
     finally:
         con.close()
     assert rows and all(owner == me_id(member) for owner, _ in rows)
-    assert all(Path(uri).resolve().is_relative_to(mine) for _, uri in rows)
+    assert all(uri == f"mw-data:libraries/{me_id(member)}" for _, uri in rows)  # portable, the member's own
     assert _assets(admin) == 2 and (library_dir(settings, admin) / "red.jpg").is_file()
     assert member.get("/api/v1/sources").json()  # the member can still scan their library
     _add_photo(settings, member, "after.jpg")

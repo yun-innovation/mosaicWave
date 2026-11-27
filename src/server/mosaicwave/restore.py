@@ -259,7 +259,7 @@ def _prepare_library(
     target_user_id: str | None = None,
     listed: dict | None = None,
 ) -> int | None:
-    """Verify one library database and point its sources at ``data_dir``.
+    """Verify one library database and keep its source paths portable (``mw-data:``) for ``data_dir``.
 
     ``target_user_id`` restores the library into another account: the first folder under
     ``libraries/`` and every source's owner become that user. ``listed`` is the manifest's counts for
@@ -282,8 +282,8 @@ def _prepare_library(
                 rel = uri[len(DATA_PREFIX) :].split("/")
                 if target_user_id and len(rel) > 1 and rel[0] == LIBRARIES and rel[1] == user_id:
                     rel[1] = target_user_id
-                real = data_dir.joinpath(*rel).resolve()
-                con.execute("UPDATE source SET root_uri = ? WHERE id = ?", (str(real), source_id))
+                # Stays portable: the server expands it against whichever data folder it runs with.
+                con.execute("UPDATE source SET root_uri = ? WHERE id = ?", (DATA_PREFIX + "/".join(rel), source_id))
         if target_user_id:
             con.execute("UPDATE source SET owner_user_id = ?", (target_user_id,))
         if thumb_bump:

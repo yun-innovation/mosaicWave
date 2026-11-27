@@ -118,7 +118,7 @@ One indexed tree. `root_uri` is the FileStore root on **this host**.
 | `id` | TEXT PK | UUID |
 | `owner_user_id` | TEXT FK → `user.id` | One live library per user (`uq_source_owner_live`) |
 | `backend` | TEXT | FileStore id. v1: `local` |
-| `root_uri` | TEXT | `{data_dir}/libraries/{user_id}`. **Never** sent to web/mobile |
+| `root_uri` | TEXT | A user's own library: `mw-data:libraries/{user_id}`, relative to the current data folder ([storage.md](storage.md)); older rows hold the absolute `{data_dir}/libraries/{user_id}` and still work. **Never** sent to web/mobile |
 | `kind` | TEXT | `folder` (live FileStore root). Do not store a Takeout dump as a source; import copies into the owner's library. Legacy `takeout` rows (dump indexed in place) may still exist |
 | `last_scan_at` | DATETIME | Last successful walk |
 | `error` | TEXT | Last scan/import failure, or NULL |
