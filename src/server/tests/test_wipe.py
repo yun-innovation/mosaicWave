@@ -142,3 +142,96 @@ def test_wipe_cli_has_no_data_dir_flag(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setenv("MOSAICWAVE_DATA_DIR", str(tmp_path / "lib"))
     with pytest.raises(SystemExit):
         main(["--data-dir", str(tmp_path / "elsewhere")])
+
+
+def _seed_leftovers(app: Path, data: Path) -> None:
+    for name in (
+        "library.db.pre-v1",
+        "library.db.pre-v7",
+        "library.db-wal",
+        "library.db-shm",
+        "library.db.split-report.json",
+        "data-dir-move.json",
+        "library-swap-u1.json",
+        "restore-pending.json",
+        "restore-result.json",
+    ):
+        (app / name).write_text("x")
+    (app / "accounts" / "u1").mkdir(parents=True)
+    for name in ("library.db", "library.db.pre-v1", "library.db-wal"):
+        (app / "accounts" / "u1" / name).write_text("x")
+    for folder in (app, data):
+        (folder / "before-restore" / "s-u1-files").mkdir(parents=True, exist_ok=True)
+        (folder / ".restore-staging-data-s").mkdir(parents=True, exist_ok=True)
+    for name in ("session.key", "instance.id", "config.json", "web.port"):
+        (app / name).write_text("keep")
+    (app / "library.db.before-restore-20260101").mkdir()
+
+
+def test_wipe_resets_to_a_new_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    dest = tmp_path / "lib"
+    monkeypatch.setenv("MOSAICWAVE_DATA_DIR", str(dest))
+    assert main([]) == 0
+    _seed_leftovers(dest, dest)
+
+    assert main([]) == 0
+
+    left = {p.name for p in dest.iterdir()}
+    assert left == {
+        "library.db",
+        "session.key",
+        "instance.id",
+        "config.json",
+        "web.port",
+        "library.db.before-restore-20260101",
+    }
+    assert (dest / "session.key").read_text() == "keep"
+    assert (dest / "instance.id").read_text() == "keep"
+
+
+def test_wipe_db_only_clears_app_state_not_data_dir_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = tmp_path / "app"
+    data = tmp_path / "data"
+    settings = Settings(data_dir=data, takeout_dir=None, source_dir=None)
+    monkeypatch.setenv("MOSAICWAVE_DATA_DIR", str(tmp_path / "unused"))
+    app.mkdir()
+    data.mkdir()
+    _seed_leftovers(app, data)
+    from mosaicwave.wipe import reset_library_db
+
+    (app / "library.db").write_text("x")
+    reset_library_db(app / "library.db")
+
+    assert not (app / "before-restore").exists()
+    assert not (app / "data-dir-move.json").exists()
+    assert (data / "before-restore").is_dir()  # storage side is only for --storage
+    assert settings.data_dir == data
+
+
+def test_wiped_server_gets_a_new_id_and_epoch_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sqlalchemy.orm import Session
+
+    from mosaicwave import identity
+    from mosaicwave.db import make_engine
+
+    dest = tmp_path / "lib"
+    monkeypatch.setenv("MOSAICWAVE_DATA_DIR", str(dest))
+    assert main([]) == 0
+    settings = Settings.from_env()
+    engine = make_engine(settings)
+    with Session(engine) as session:
+        old_id, _ = identity.reset(session)
+    engine.dispose()
+
+    assert main([]) == 0
+
+    engine = make_engine(settings)
+    with Session(engine) as session:
+        new_id, epoch = identity.ensure(session)
+    engine.dispose()
+    assert new_id != old_id
+    assert epoch == 1

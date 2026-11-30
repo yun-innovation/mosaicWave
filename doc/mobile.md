@@ -145,6 +145,16 @@ True multi-process serving of one database is **not** planned: the database is S
 - A new address whose `/auth/status` returns a known `server_id` is added to that server and reuses its session.
 - The same address with a different `server_id`, or the same `server_id` with a changed `data_epoch`: tell the user the server was replaced or restored, drop that server's caches, and sign in again if the session no longer works.
 
+### After a reset or replaced server
+
+A wipe ([schema.md](schema.md#schema-versions)), a restore as a new server and **Make this a new server** all give the same address a new `server_id`; a restore that replaces the original keeps the id and raises `data_epoch`. The app treats both as "the server's data changed", not as an error, and does this:
+
+- **Say so.** Show that the server was reset or restored, drop that server's replica and caches, and ask for sign-in again (the old session is gone with the wiped database).
+- **Upload ledger.** The record of which phone photos were already sent is keyed by `server_id` and account. A new `server_id` starts it empty. A changed `data_epoch` on the same `server_id` drops it and rebuilds it by asking the server which SHA-256 hashes it holds (a backup can predate some uploads).
+- **Ask, do not upload.** Show how many phone photos are not on the server and let the user choose: upload now, later (Wi-Fi only), or never. No bulk upload starts by itself.
+- **Never delete on the ledger's word.** A phone photo is not removed (for example a future free-up-space action) because the ledger says it was sent; the app first asks the server for the hash.
+- **Same copy in the app repo:** `mosaicWave-mobile` `doc/` repeats these rules.
+
 ### As built
 
 - **Schema step 8** adds `server_id` and `data_epoch = 1` to `site_setting` on upgrade (existing values are kept). A new database gets them when it is created. `instance_id` is the file `instance.id` beside `session.key` (never moved with the library, never archived).
