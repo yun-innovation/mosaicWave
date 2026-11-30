@@ -108,7 +108,7 @@ What an app caches (asset ids, `rev`, replica, upload ledger) is only valid for 
 | Id | Lives with | Answers | Used by the app as |
 | --- | --- | --- | --- |
 | `server_id` (the **site id**) | The site database, a UUID created once, survives moves, backups and restores unless the admin says otherwise | "Is this the same library data?" | The key for saved servers, sessions and caches. Several addresses can map to one `server_id` |
-| `instance_id` | The running install, a UUID stored beside `session.key` in the app folder (never in the database, never in an archive) | "Which process answered?" | Display and diagnostics only, never a key. Two processes on one database report the same `server_id` and different `instance_id`s |
+| `instance_id` | The running install, a UUID stored beside `session.key` in the app data folder (never in the database, never in an archive) | "Which process answered?" | Display and diagnostics only, never a key. Two processes on one database report the same `server_id` and different `instance_id`s |
 
 Plus one counter:
 

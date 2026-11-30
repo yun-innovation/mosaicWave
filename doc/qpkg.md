@@ -10,7 +10,7 @@ Same API as the QPKG. Default `MOSAICWAVE_PLATFORM=standalone` (local hashed use
 
 | Env | Meaning | Default |
 | --- | --- | --- |
-| `MOSAICWAVE_DATA_DIR` | FileStore `libraries/`, BlobStore `blobs/`, and (when this env is set) SQLite `library.db` | Windows **MSI:** `%PROGRAMDATA%\mosaicWave`; **local debug** (`scripts\start.cmd`): `%PROGRAMDATA%\mosaicWave-dev`; Linux packaged: `~/.local/share/mosaicWave`; Linux debug: `~/.local/share/mosaicWave-dev`; macOS **packaged:** `/Library/Application Support/mosaicWave`; macOS **debug:** `/Library/Application Support/mosaicWave-dev`. Wins over Settings `config.json`. QPKG start sets this to `{volume}/.mosaicWave` (outside Install_Path so App Center Remove does not wipe photos). Settings folder picker is then read-only. Without this env, `library.db` stays in the app folder when Save folder points `{data_dir}` at a NAS |
+| `MOSAICWAVE_DATA_DIR` | FileStore `libraries/`, BlobStore `blobs/`, and (when this env is set) SQLite `library.db` | Windows **MSI:** `%PROGRAMDATA%\mosaicWave`; **local debug** (`scripts\start.cmd`): `%PROGRAMDATA%\mosaicWave-dev`; Linux packaged: `~/.local/share/mosaicWave`; Linux debug: `~/.local/share/mosaicWave-dev`; macOS **packaged:** `/Library/Application Support/mosaicWave`; macOS **debug:** `/Library/Application Support/mosaicWave-dev`. Wins over Settings `config.json`. QPKG start sets this to `{volume}/.mosaicWave` (outside Install_Path so App Center Remove does not wipe photos). Settings folder picker is then read-only. Without this env, `library.db` stays in the app data folder when Save folder points `{data_dir}` at a NAS |
 | `MOSAICWAVE_PROFILE` | Bootstrap folder. Windows: `dev` → `mosaicWave-dev`, `prod` → `mosaicWave`. macOS: `dev` → `/Library/Application Support/mosaicWave-dev`, `prod` → `/Library/Application Support/mosaicWave`. Linux: `dev` → `~/.local/share/mosaicWave-dev`, otherwise `~/.local/share/mosaicWave`. MSI / LaunchDaemon set `prod`. Unset: packaged install is prod, otherwise `dev` | unset |
 | `MOSAICWAVE_PLATFORM` | `standalone` or `qnap` | `standalone` |
 | `MOSAICWAVE_WEB_ROOT` | Directory of `next build` export (`out/`) | unset (API only; use `next dev` in development) |
@@ -107,7 +107,7 @@ Bind defaults to **127.0.0.1** unless an admin saved another address ([Bind addr
 
 **Linux** default is still per-user (`~/.local/lib/mosaicWave`, data `~/.local/share/mosaicWave`): `sh install.sh` then `mosaicWave start`. `scripts/start.sh` uses `~/.local/share/mosaicWave-dev`. Optional `sh install.sh --systemd`. `sh install.sh --prefix /opt/mosaicWave` needs write access.
 
-Default listen **127.0.0.1:8090**. The port is **not fixed**: `MOSAICWAVE_PORT`, the port saved on the admin Server page (`web_port` in `config.json`), or the value the installer or launcher offers (the MSI **PORT** page in `HKLM\SOFTWARE\mosaicWave`, QPKG `Web_Port`, posix `web.port`); the helpers below also take an argument. The server writes the port it really uses to `web.port` in the app folder on every start, so the helpers find it ([Bind address](#bind-address)). Bind address (all hosts, debug and packaged): [Bind address](#bind-address). Local debug `scripts\start.cmd` uses **8000**.
+Default listen **127.0.0.1:8090**. The port is **not fixed**: `MOSAICWAVE_PORT`, the port saved on the admin Server page (`web_port` in `config.json`), or the value the installer or launcher offers (the MSI **PORT** page in `HKLM\SOFTWARE\mosaicWave`, QPKG `Web_Port`, posix `web.port`); the helpers below also take an argument. The server writes the port it really uses to `web.port` in the app data folder on every start, so the helpers find it ([Bind address](#bind-address)). Bind address (all hosts, debug and packaged): [Bind address](#bind-address). Local debug `scripts\start.cmd` uses **8000**.
 
 Show or free the listener (repo, or next to `mosaicWave.sh` after install):
 
@@ -145,7 +145,7 @@ mosaicWave.sh wipe --storage
 One rule for every instance (QPKG, Windows MSI, Linux, macOS, local debug). The launchers (`mosaicWave-run.cmd`, `mosaicWave.sh`, QPKG `mosaicWave.sh`, `scripts/start*`) all run `python -m mosaicwave.serve`; none of them picks an address itself. `serve` chooses, highest first:
 
 1. **Explicit startup choice.** `MOSAICWAVE_HOST` in the environment, or `--host` on `serve`. No launcher passes one itself, the debug scripts included: The Next dev server follows the API's saved address (`--print-hosts`); `MOSAICWAVE_DEV_HOST` overrides only the web address, never the API. Set `MOSAICWAVE_HOST` yourself before starting to force the API's address.
-2. **Saved setting.** `web_bind` in the bootstrap `config.json` (app folder, so the debug profile has its own): `{"mode": "local" | "all" | "list", "addresses": [...]}`. Set on the admin Server page, **Network** (maintenance mode only; the server restarts after the admin confirms). `local` is `127.0.0.1` (`localhost`), `all` is `0.0.0.0`, `list` is the typed IPv4/IPv6 addresses.
+2. **Saved setting.** `web_bind` in the bootstrap `config.json` (app data folder, so the debug profile has its own): `{"mode": "local" | "all" | "list", "addresses": [...]}`. Set on the admin Server page, **Network** (maintenance mode only; the server restarts after the admin confirms). `local` is `127.0.0.1` (`localhost`), `all` is `0.0.0.0`, `list` is the typed IPv4/IPv6 addresses.
 3. **Platform default.** `127.0.0.1`; QNAP (`MOSAICWAVE_PLATFORM=qnap`) `0.0.0.0`. Kept in Python, never in the scripts.
 
 **Debug profile.** With `MOSAICWAVE_PROFILE=dev` (the debug scripts set it), the first start saves `{"mode": "all"}` as the saved setting when `config.json` has no `web_bind` yet, so a phone on the LAN can reach the dev server. It is written like the admin Server page writes it, never overwrites an existing `web_bind`, and never happens for a packaged install. `wipe` does not touch `config.json`, so the choice survives a wipe.
@@ -159,13 +159,13 @@ One rule for every instance (QPKG, Windows MSI, Linux, macOS, local debug). The 
 3. **Launcher seed** `MOSAICWAVE_PORT_DEFAULT`: the MSI registry `Port`, QPKG `Web_Port`, or posix `web.port`. Installers keep writing these, so they only decide the first start.
 4. **Default** `8000`.
 
-`python -m mosaicwave.serve --print-port` prints the port it would use (the QPKG and posix launchers ask this before checking whether the port is free). After it binds, `serve` writes the port to `{app folder}/web.port`. QPKG then also writes `Web_Port`, which the QTS desktop link follows. A port that is busy at startup is a bind failure like an address: a saved or default one exits, since moving to another port silently would break every link to the server.
+`python -m mosaicwave.serve --print-port` prints the port it would use (the QPKG and posix launchers ask this before checking whether the port is free). After it binds, `serve` writes the port to `{app data folder}/web.port`. QPKG then also writes `Web_Port`, which the QTS desktop link follows. A port that is busy at startup is a bind failure like an address: a saved or default one exits, since moving to another port silently would break every link to the server.
 
 **When binding fails** (address not on this machine, adapter not up yet, port busy), `serve` retries for 30 seconds, then:
 
 | Chosen by | Result |
 | --- | --- |
-| Saved setting or platform default | Falls back to `127.0.0.1`, writes `bind-failure.json` (app folder: wanted addresses, error, time) and logs it; the admin Server page shows a banner. If only some addresses of a list fail, the working ones stay up and the failed ones are reported the same way |
+| Saved setting or platform default | Falls back to `127.0.0.1`, writes `bind-failure.json` (app data folder: wanted addresses, error, time) and logs it; the admin Server page shows a banner. If only some addresses of a list fail, the working ones stay up and the failed ones are reported the same way |
 | Explicit startup choice | Exits with an error naming the address and the cause. No fallback: it was asked for on purpose |
 | Even `127.0.0.1` fails | Exits (port in use); the launcher reports it as before |
 

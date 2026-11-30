@@ -102,7 +102,7 @@ The host-path job (`POST /import/takeout` with `path`) needs a folder the **API 
 **Push import** is a second job of the same kind (`takeout_import`, `mode=push`):
 
 1. Client starts a session (`POST /import/takeout/push`).
-2. Client uploads each dump file (zips, oversized videos, extracted tree) as `POST .../file?relative_path=` with the file bytes as the body. Files land in `{data_dir}/tmp/takeout-push/{job_id}` (one folder per upload session). SQLite is closed before the file body is read (and before finish inspects the dump). `library.db` stays in the app folder, not on the NAS.
+2. Client uploads each dump file (zips, oversized videos, extracted tree) as `POST .../file?relative_path=` with the file bytes as the body. Files land in `{data_dir}/tmp/takeout-push/{job_id}` (one folder per upload session). SQLite is closed before the file body is read (and before finish inspects the dump). `library.db` stays in the app data folder, not on the NAS.
 3. Client calls **finish**. The server runs the same SHA-256 ingest into the caller's library, then deletes that job’s staging dir.
 
 Save folder does not copy `{data_dir}/tmp`.

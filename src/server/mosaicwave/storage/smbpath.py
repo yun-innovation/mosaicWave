@@ -1099,7 +1099,7 @@ def refuse_unmounted_volumes_path(path: Path) -> None:
         return
     raise ValueError(
         f"{vol} is not a mounted volume. Refusing to create a local folder under /Volumes. "
-        "Use smb://server/share, or the app folder."
+        "Use smb://server/share, or the app data folder."
     )
 
 
@@ -1455,12 +1455,12 @@ def coerce_host_folder(
                     raise ValueError(
                         f"{path} is a Finder volume. Paste smb://server/share "
                         "(mosaicWave mounts a unique mosaicWave-server-share volume), "
-                        "or use the app folder."
+                        "or use the app data folder."
                     )
                 if not _service_can_access(os.fspath(path)) and not _service_can_access(vol):
                     raise ValueError(
                         f"{path} is not mounted. Paste smb://server/share, "
-                        "or use the app folder."
+                        "or use the app data folder."
                     )
         return path
     if mount:
@@ -1479,16 +1479,16 @@ def coerce_host_folder(
     if share.user and _looks_like_auth_error(_last_mount_error):
         extra += (
             f" Authentication as {share.user} failed. Enter the NAS username and password "
-            "in Settings. Or keep the library in the app folder."
+            "in Settings. Or keep the library in the app data folder."
         )
     elif share.user:
         extra += (
             " The unique mosaicWave volume did not stay mounted. Retry Save folder, "
-            "or keep the library in the app folder."
+            "or keep the library in the app data folder."
         )
     else:
         extra += (
             " The LaunchDaemon has no login password. Enter the NAS username and password "
-            "in Settings, enable guest, or keep the library in the app folder."
+            "in Settings, enable guest, or keep the library in the app data folder."
         )
     raise ValueError(_redact_text(f"{_smb_url(share)} is not available.{extra}", password=share.password))

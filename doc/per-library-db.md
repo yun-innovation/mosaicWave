@@ -17,7 +17,7 @@ Each user's photos and albums live in their own SQLite file with their own `rev`
   blobs/...                       thumbnails (unchanged)
 ```
 
-- **The SQLite files stay where `library.db` is today, not in the data folder.** The data folder can be an SMB share and SQLite is unsafe there, so `config.py` keeps the database in the app folder (`bootstrap_dir`) unless `MOSAICWAVE_DATA_DIR` is set (QPKG), when both folders are the same. The library DBs follow the same rule through a new `Settings.accounts_dir = database_path.parent / "accounts"`. This corrects the first draft of this page, which put them under `data/`.
+- **The SQLite files stay where `library.db` is today, not in the data folder.** The data folder can be an SMB share and SQLite is unsafe there, so `config.py` keeps the database in the app data folder (`bootstrap_dir`) unless `MOSAICWAVE_DATA_DIR` is set (QPKG), when both folders are the same. The library DBs follow the same rule through a new `Settings.accounts_dir = database_path.parent / "accounts"`. This corrects the first draft of this page, which put them under `data/`.
 - The library DB is **not** inside `libraries/{user_id}/`, because that folder is scanned as originals.
 - A user's full state is therefore two folders, possibly on different volumes: `accounts/{user_id}/` and `libraries/{user_id}/`. Backup and restore (milestone 7) must handle both.
 - Each file has its own `PRAGMA user_version` and `schema_history`, and its own ordered steps. The site DB and the library DB are two upgrade tracks (see [schema.md § Schema versions](schema.md#schema-versions)).

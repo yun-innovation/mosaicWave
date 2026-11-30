@@ -88,10 +88,10 @@ ensure_api() {
             sudo chown root:admin "${data}" 2>/dev/null || sudo chown root:wheel "${data}"
             sudo chmod 2775 "${data}"
         fi
-        echo "App folder ${data}$(app_folder_smb_note "${data}")  (MOSAICWAVE_PROFILE=dev; API is root so /Volumes SMB mounts work)"
+        echo "App data folder ${data}$(app_folder_smb_note "${data}")  (MOSAICWAVE_PROFILE=dev; API is root so /Volumes SMB mounts work)"
     else
         data="${XDG_DATA_HOME:-${HOME}/.local/share}/mosaicWave-dev"
-        echo "App folder ${data}$(app_folder_smb_note "${data}")  (MOSAICWAVE_PROFILE=dev)"
+        echo "App data folder ${data}$(app_folder_smb_note "${data}")  (MOSAICWAVE_PROFILE=dev)"
     fi
     if [ -x "${UVICORN}" ]; then
         return 0
