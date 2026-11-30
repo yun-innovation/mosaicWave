@@ -51,6 +51,41 @@ def table_names(db: Path) -> set[str]:
         con.close()
 
 
+# Maintenance leftovers that describe the data being wiped. A new install has none of
+# them, and a stale journal could make the next start act on a database that is gone.
+# Same names as datamove.py, libbackup.py and restore.py. Kept on purpose: session.key,
+# instance.id, config.json, web.port (identity and settings, not data), and the
+# `*.before-restore-{time}` folders of an offline restore (the admin's own safety copy).
+APP_STATE_FILES = (
+    "data-dir-move.json",
+    "library-swap-*.json",
+    "restore-pending.json",
+    "restore-result.json",
+)
+STATE_DIRS = ("before-restore", ".restore-staging-*")
+
+
+def _remove_state(folder: Path, files: tuple[str, ...], dirs: tuple[str, ...]) -> None:
+    for pattern in files:
+        for path in folder.glob(pattern):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError as exc:
+                raise OSError(
+                    f"cannot remove {path.name}; stop the API (scripts\\stop-api.cmd) and retry ({exc})"
+                ) from exc
+    for pattern in dirs:
+        for path in folder.glob(pattern):
+            try:
+                shutil.rmtree(path)
+            except FileNotFoundError:
+                pass
+            except OSError as exc:
+                raise OSError(
+                    f"cannot remove {path}; stop the API (scripts\\stop-api.cmd) and retry ({exc})"
+                ) from exc
+
+
 def reset_library_db(db: Path) -> None:
     # Every user's photos and albums live in accounts/{user_id}/library.db beside the site file.
     accounts = db.parent / "accounts"
@@ -69,10 +104,13 @@ def reset_library_db(db: Path) -> None:
             raise OSError(
                 f"cannot remove {path.name}; stop the API (scripts\\stop-api.cmd) and retry ({exc})"
             ) from exc
+    _remove_state(db.parent, APP_STATE_FILES, STATE_DIRS)
 
 
 def wipe_storage(data_dir: Path) -> None:
     """Delete {data_dir}/libraries and {data_dir}/blobs (originals + thumbs). Not library.db."""
+    if data_dir.is_dir():
+        _remove_state(data_dir, (), STATE_DIRS)
     for name in STORAGE_DIR_NAMES:
         target = data_dir / name
         try:
