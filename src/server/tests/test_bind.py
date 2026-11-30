@@ -454,3 +454,59 @@ def test_record_bound_carries_the_port(tmp_path: Path, monkeypatch: pytest.Monke
         assert Settings.from_env().bind_port == 9100
     finally:
         _close(socks)
+
+
+def test_dev_profile_saves_all_interfaces_on_first_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MOSAICWAVE_PROFILE", "dev")
+    assert bind.seed_dev_default(tmp_path) is True
+    assert bind.read_saved(tmp_path) == ("all", [])
+    assert bind.resolve(tmp_path, "standalone").hosts == ["0.0.0.0"]
+    assert bind.resolve(tmp_path, "standalone").source == bind.SOURCE_SAVED
+
+
+def test_dev_default_keeps_other_settings_and_an_existing_choice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MOSAICWAVE_PROFILE", "dev")
+    (tmp_path / "config.json").write_text(json.dumps({"web_port": 8123}), encoding="utf-8")
+    assert bind.seed_dev_default(tmp_path) is True
+    assert bind.read_saved_port(tmp_path) == 8123
+    bind.write_saved(tmp_path, "local", [])
+    assert bind.seed_dev_default(tmp_path) is False
+    assert bind.read_saved(tmp_path) == ("local", [])
+
+
+def test_dev_default_leaves_an_unusable_choice_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MOSAICWAVE_PROFILE", "dev")
+    (tmp_path / "config.json").write_text(json.dumps({"web_bind": {"mode": "bogus"}}), encoding="utf-8")
+    assert bind.seed_dev_default(tmp_path) is False
+
+
+@pytest.mark.parametrize("profile", [None, "", "prod"])
+def test_packaged_profile_is_never_seeded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, profile: str | None
+) -> None:
+    if profile is None:
+        monkeypatch.delenv("MOSAICWAVE_PROFILE", raising=False)
+    else:
+        monkeypatch.setenv("MOSAICWAVE_PROFILE", profile)
+    assert bind.seed_dev_default(tmp_path) is False
+    assert not (tmp_path / "config.json").exists()
+    assert bind.resolve(tmp_path, "standalone").hosts == ["127.0.0.1"]
+
+
+def test_wipe_leaves_config_json_unchanged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from mosaicwave.wipe import main as wipe_main
+
+    dest = tmp_path / "lib"
+    monkeypatch.setenv("MOSAICWAVE_DATA_DIR", str(dest))
+    dest.mkdir()
+    bind.write_saved(dest, "all", [])
+    bind.write_saved_port(dest, 8123)
+    before = (dest / "config.json").read_bytes()
+    assert wipe_main([]) == 0
+    assert (dest / "config.json").read_bytes() == before
