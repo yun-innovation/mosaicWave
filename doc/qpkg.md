@@ -148,6 +148,8 @@ One rule for every instance (QPKG, Windows MSI, Linux, macOS, local debug). The 
 2. **Saved setting.** `web_bind` in the bootstrap `config.json` (app folder, so the debug profile has its own): `{"mode": "local" | "all" | "list", "addresses": [...]}`. Set on the admin Server page, **Network** (maintenance mode only; the server restarts after the admin confirms). `local` is `127.0.0.1` (`localhost`), `all` is `0.0.0.0`, `list` is the typed IPv4/IPv6 addresses.
 3. **Platform default.** `127.0.0.1`; QNAP (`MOSAICWAVE_PLATFORM=qnap`) `0.0.0.0`. Kept in Python, never in the scripts.
 
+**Debug profile.** With `MOSAICWAVE_PROFILE=dev` (the debug scripts set it), the first start saves `{"mode": "all"}` as the saved setting when `config.json` has no `web_bind` yet, so a phone on the LAN can reach the dev server. It is written like the admin Server page writes it, never overwrites an existing `web_bind`, and never happens for a packaged install. `wipe` does not touch `config.json`, so the choice survives a wipe.
+
 `serve` logs the winner and its source (`bind 0.0.0.0 (saved setting)`). 
 
 **The port follows the same rule**, highest first:

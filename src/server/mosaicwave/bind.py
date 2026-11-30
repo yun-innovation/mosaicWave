@@ -115,6 +115,29 @@ def write_saved(bootstrap: Path, mode: str, addresses: list[str]) -> None:
     write_config_dict(bootstrap, data)
 
 
+def seed_dev_default(bootstrap: Path) -> bool:
+    """Debug profile only: save "All interfaces" when ``config.json`` has no ``web_bind`` yet.
+
+    A phone on the LAN cannot reach a debug server on 127.0.0.1. The choice is saved like the admin
+    Server page saves it, so the page shows it and changing it there still works. A packaged install
+    (no ``MOSAICWAVE_PROFILE=dev``) is never touched, and neither is an existing ``web_bind``, even
+    an unusable one. Returns whether it wrote.
+    """
+    from mosaicwave.config import _read_config_dict
+
+    if (os.environ.get("MOSAICWAVE_PROFILE") or "").strip().lower() != "dev":
+        return False
+    data = _read_config_dict(bootstrap)
+    if data and "web_bind" in data:
+        return False
+    try:
+        write_saved(bootstrap, "all", [])
+    except OSError:
+        _log.warning("could not save the debug bind default", exc_info=True)
+        return False
+    return True
+
+
 def explicit_choice(explicit: str | None = None) -> str | None:
     raw = explicit if explicit is not None else os.environ.get("MOSAICWAVE_HOST")
     return raw.strip() if raw and raw.strip() else None
@@ -394,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
     from mosaicwave.config import _normalize_platform, _platform_bootstrap_dir
 
     boot = _platform_bootstrap_dir()
+    if not args.describe and not args.print_hosts and not args.print_port and args.set_port is None:
+        seed_dev_default(boot)
     if args.set_port is not None:
         if not valid_port(args.set_port):
             print(f"mosaicWave: the port must be {MIN_PORT} to {MAX_PORT}", file=sys.stderr)
