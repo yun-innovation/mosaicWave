@@ -50,28 +50,28 @@
     "summary_other": "Your library · {{count, number}} assets"
   },
   "appDir": {
-    "label": "App folder",
+    "label": "App data folder",
     "help": "Config, session key, SQLite, and packaged Python stay here. This is not the photo library. On a packaged Mac install it is /Library/Application Support/mosaicWave. Local debug uses /Library/Application Support/mosaicWave-dev.",
     "schema": "Database schema: v{{version}}"
   },
   "current": {
     "label": "Current library",
-    "help": "Photos and thumbnails in use now. SQLite stays in the App folder above."
+    "help": "Photos and thumbnails in use now. SQLite stays in the App data folder above."
   },
   "move": {
     "label": "Move library",
     "needsMaintenance": "Moving the library needs maintenance mode, so nobody else is using it while it is copied.",
     "needsMaintenanceDraining": "Maintenance mode is waiting for the running job to finish. Moving needs it to be on.",
     "openMaintenance": "Open Maintenance",
-    "help": "One destination: a local folder, or an SMB share. Photos and thumbnails move only when you click Save folder. SQLite stays in the App folder. Returning to the app folder replaces leftover library files there; config and login stay. If the move fails, mosaicWave keeps the original folder.",
+    "help": "One destination: a local folder, or an SMB share. Photos and thumbnails move only when you click Save folder. SQLite stays in the App data folder. Returning to the app data folder replaces leftover library files there; config and login stay. If the move fails, mosaicWave keeps the original folder.",
     "folder": "Folder",
     "smb": "SMB",
     "remounts": "Remounts at startup as {{url}}",
     "remountsAt": "Remounts at startup as {{url}} at {{mount}}",
-    "lockedQnap": "This QPKG keeps the library in a hidden .mosaicWave folder on the volume (not inside the app folder). Remove and reinstall does not delete it.",
+    "lockedQnap": "This QPKG keeps the library in a hidden .mosaicWave folder on the volume (not inside the app data folder). Remove and reinstall does not delete it.",
     "lockedEnv": "MOSAICWAVE_DATA_DIR is set on this process, so the folder is read-only here.",
     "save": "Save folder",
-    "useAppFolder": "Use app folder",
+    "useAppFolder": "Use app data folder",
     "pickerLibrary": "Select library storage folder",
     "pickerMount": "Select SMB mount point"
   },
@@ -140,7 +140,7 @@
     "cancelled": "The move was cancelled. The library is still in its original folder.",
     "enterHostShare": "Enter host and share",
     "chooseFolder": "Choose a folder",
-    "confirmHome": "Move the library back to the app folder? Leftover library files there are replaced. Config and login stay. Browse and typing do not move anything until you confirm here.",
+    "confirmHome": "Move the library back to the app data folder? Leftover library files there are replaced. Config and login stay. Browse and typing do not move anything until you confirm here.",
     "confirmMove": "Move the library database, photos, and thumbnails to this destination? Browse and typing do not move anything until you confirm here.",
     "restarting": "Restarting the API to open the new library folder…",
     "failed": "failed to save folder",

@@ -49,28 +49,28 @@
     "summary_other": "你的相片庫 · {{count, number}} 個項目"
   },
   "appDir": {
-    "label": "應用程式資料夾",
+    "label": "應用程式資料目錄",
     "help": "設定、工作階段金鑰、SQLite 和內建的 Python 都放在這裡，這裡不是相片庫。Mac 安裝版的位置是 /Library/Application Support/mosaicWave，本機除錯版使用 /Library/Application Support/mosaicWave-dev。",
     "schema": "資料庫結構版本：v{{version}}"
   },
   "current": {
     "label": "目前的相片庫",
-    "help": "目前使用中的相片與縮圖。SQLite 仍留在上方的應用程式資料夾。"
+    "help": "目前使用中的相片與縮圖。SQLite 仍留在上方的應用程式資料目錄。"
   },
   "move": {
     "label": "搬移相片庫",
     "needsMaintenance": "搬移相片庫需要先開啟維護模式，複製期間才不會有其他人使用。",
     "needsMaintenanceDraining": "維護模式正在等待執行中的工作完成。搬移需要維護模式已開啟。",
     "openMaintenance": "前往維護",
-    "help": "目的地只有一個：本機資料夾或 SMB 共享資料夾。只有按下「儲存資料夾」時才會搬移相片與縮圖，SQLite 仍留在應用程式資料夾。搬回應用程式資料夾時，會取代該處殘留的相片庫檔案；設定與登入資料會保留。搬移失敗時，mosaicWave 會繼續使用原本的資料夾。",
+    "help": "目的地只有一個：本機資料夾或 SMB 共享資料夾。只有按下「儲存資料夾」時才會搬移相片與縮圖，SQLite 仍留在應用程式資料目錄。搬回應用程式資料目錄時，會取代該處殘留的相片庫檔案；設定與登入資料會保留。搬移失敗時，mosaicWave 會繼續使用原本的資料夾。",
     "folder": "資料夾",
     "smb": "SMB",
     "remounts": "啟動時會重新掛載 {{url}}",
     "remountsAt": "啟動時會將 {{url}} 重新掛載到 {{mount}}",
-    "lockedQnap": "此 QPKG 會把相片庫放在磁碟區上隱藏的 .mosaicWave 資料夾（不在應用程式資料夾內）。移除並重新安裝不會刪除它。",
+    "lockedQnap": "此 QPKG 會把相片庫放在磁碟區上隱藏的 .mosaicWave 資料夾（不在應用程式資料目錄內）。移除並重新安裝不會刪除它。",
     "lockedEnv": "此程序已設定 MOSAICWAVE_DATA_DIR，因此這裡無法變更資料夾。",
     "save": "儲存資料夾",
-    "useAppFolder": "使用應用程式資料夾",
+    "useAppFolder": "使用應用程式資料目錄",
     "pickerLibrary": "選擇相片庫的存放資料夾",
     "pickerMount": "選擇 SMB 掛載點"
   },
@@ -139,7 +139,7 @@
     "cancelled": "搬移已取消，相片庫仍在原資料夾。",
     "enterHostShare": "請輸入主機與共享資料夾",
     "chooseFolder": "請選擇資料夾",
-    "confirmHome": "要把相片庫搬回應用程式資料夾嗎？該處殘留的相片庫檔案會被取代，設定與登入資料會保留。在這裡確認之前，瀏覽與輸入都不會搬移任何東西。",
+    "confirmHome": "要把相片庫搬回應用程式資料目錄嗎？該處殘留的相片庫檔案會被取代，設定與登入資料會保留。在這裡確認之前，瀏覽與輸入都不會搬移任何東西。",
     "confirmMove": "要把相片庫資料庫、相片與縮圖搬到這個目的地嗎？在這裡確認之前，瀏覽與輸入都不會搬移任何東西。",
     "restarting": "正在重新啟動 API 以開啟新的相片庫資料夾…",
     "failed": "無法儲存資料夾",
