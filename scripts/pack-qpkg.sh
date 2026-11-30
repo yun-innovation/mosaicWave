@@ -46,12 +46,12 @@ done
 
 cd "${STAGE}"
 # Belt-and-suspenders: CR in qpkg.cfg makes QPKG_NAME/VER include ^M (bad filename, no icons).
-for f in qpkg.cfg package_routines shared/mosaicWave.sh shared/requirements.txt; do
+for f in qpkg.cfg package_routines shared/mosaicWave.sh shared/wipe.sh shared/requirements.txt; do
   if [ -f "${STAGE}/${f}" ]; then
     tr -d '\r' < "${STAGE}/${f}" > "${STAGE}/${f}.lf" && mv "${STAGE}/${f}.lf" "${STAGE}/${f}"
   fi
 done
-chmod +x "${STAGE}/shared/mosaicWave.sh"
+chmod +x "${STAGE}/shared/mosaicWave.sh" "${STAGE}/shared/wipe.sh"
 
 for ARCH in ${ARCHS}; do
   echo "qbuild --build-arch ${ARCH} in ${STAGE}"
