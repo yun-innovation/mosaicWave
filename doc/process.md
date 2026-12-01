@@ -89,12 +89,12 @@ We do not treat “it compiled” as host verification.
 ## QPKG release process (Phase 6)
 
 1. `scripts/publish.cmd qpkg` (or `publish-qpkg`): `next build`, copy export + `mosaicwave/` into `dist/qpkg/mosaicWave/`.
-2. Once: `.\scripts\get-qdk.cmd` → `tools\qdk_*.deb`, then `apt-get install` that file in **WSL** ([qpkg.md](qpkg.md)).
+2. Once: `.\scripts\get-qdk.cmd` → `tools\qdk_*.deb`, then `apt-get install` that file in **WSL** ([deployment.md](deployment.md)).
 3. `scripts/pack.cmd qpkg` (or `pack-qpkg`): runs `qbuild` (via WSL on this PC) for **x86_64 and arm_64**. Pass an arch to pack only that platform. Or pack on the NAS after installing the QDK QPKG.
 4. Sideload the `.qpkg` that matches the NAS CPU in App Center; confirm start/stop/reboot and a scan of a sample share.
 5. Only then consider App Center / internal distribution.
 
-Python 3.12+ is a documented NAS dependency (venv on first start), not a bundled interpreter in v1. Intel and ARM QPKGs share the same payload; pip wheels are per-CPU on the NAS. Without ARM QTS hardware: Docker `--platform linux/arm64` can pytest wheels only ([qpkg.md](qpkg.md)); it is not an App Center test.
+Python 3.12+ is a documented NAS dependency (venv on first start), not a bundled interpreter in v1. Intel and ARM QPKGs share the same payload; pip wheels are per-CPU on the NAS. Without ARM QTS hardware: Docker `--platform linux/arm64` can pytest wheels only ([deployment.md](deployment.md)); it is not an App Center test.
 
 ## Windows MSI (standalone)
 
@@ -119,7 +119,7 @@ Same app as MSI. Staging and pack:
 
 ## Tooling notes (this project)
 
-- Develop on **Windows** (a supported standalone host). `publish-qpkg` stages the tree; `pack-qpkg` runs `qbuild` via WSL. Once: `scripts\get-qdk.cmd` → `tools\`, then **WSL** `apt-get install` ([qpkg.md](qpkg.md)).
+- Develop on **Windows** (a supported standalone host). `publish-qpkg` stages the tree; `pack-qpkg` runs `qbuild` via WSL. Once: `scripts\get-qdk.cmd` → `tools\`, then **WSL** `apt-get install` ([deployment.md](deployment.md)).
 - GitHub is `origin` (`yun-innovation/mosaicWave`). Do not require Cursor Origin for daily push.
 - TLS/proxy settings are environment-specific; document ports per host when packaging exists.
 

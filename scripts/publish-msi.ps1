@@ -1,5 +1,5 @@
 # Assemble a Windows install tree under dist/msi/mosaicWave (gitignored).
-# Then run .\scripts\pack-msi.cmd (WiX). See doc/qpkg.md.
+# Then run .\scripts\pack-msi.cmd (WiX). See doc/deployment.md.
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot

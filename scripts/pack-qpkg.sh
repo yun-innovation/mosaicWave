@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run qbuild on dist/qpkg/mosaicWave. Requires QDK. See doc/qpkg.md.
+# Run qbuild on dist/qpkg/mosaicWave. Requires QDK. See doc/deployment.md.
 # No args: every shipped arch. One or more args: only those (QDK names, or x64 / arm64 aliases).
 set -e
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -24,7 +24,7 @@ fi
 
 if ! command -v qbuild >/dev/null 2>&1; then
   echo "qbuild not found. Install QDK in this environment (WSL .deb or NAS QPKG)."
-  echo "See doc/qpkg.md"
+  echo "See doc/deployment.md"
   exit 1
 fi
 

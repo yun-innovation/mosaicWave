@@ -110,5 +110,6 @@ If the session was Q&A only with no edits, steps 2–3 are “N/A” — one-lin
 | [Job workflow](workflow.md) | Task runs in SQLite for audit |
 | [Schema](schema.md) | SQLite tables, `library.db`, UUIDs, offline replica, sync |
 | [Per-library databases](per-library-db.md) | Planned split into site DB + one DB per user (milestone 6) |
-| [QPKG / standalone hosts](qpkg.md) | `publish.cmd` / `pack.cmd` (`msi` / `qpkg` / `posix`) |
+| [Deployment: QPKG and standalone hosts](deployment.md) | `publish.cmd` / `pack.cmd` (`msi` / `qpkg` / `posix`) |
+| [nginx on Ubuntu](nginx-ubuntu.md) | Reverse proxy and HTTPS in front of mosaicWave on port 8090 (not yet tried on a real host) |
 | [Postman collection](../postman/mosaicwave.postman_collection.json) | Importable `/api/v1` collection + environments (not a generated client) |

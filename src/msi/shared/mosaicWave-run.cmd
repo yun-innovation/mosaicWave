@@ -19,6 +19,6 @@ set "MOSAICWAVE_PORT_DEFAULT=8090"
 for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\mosaicWave" /v Port 2^>nul') do set "MOSAICWAVE_PORT_DEFAULT=%%B"
 cd /d "%ROOT%\server"
 rem No --host and no --port: mosaicwave.serve reads MOSAICWAVE_HOST / MOSAICWAVE_PORT itself (explicit), then the
-rem address and port saved on the admin Server page, then the defaults (doc\qpkg.md, Bind address).
+rem address and port saved on the admin Server page, then the defaults (doc\deployment.md, Bind address).
 "%VENV%\Scripts\python.exe" -m mosaicwave.serve
 exit /b %ERRORLEVEL%

@@ -1,4 +1,4 @@
-# Build mosaicWave_0.1.1_x64.msi from dist/msi/mosaicWave. See doc/qpkg.md.
+# Build mosaicWave_0.1.1_x64.msi from dist/msi/mosaicWave. See doc/deployment.md.
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot

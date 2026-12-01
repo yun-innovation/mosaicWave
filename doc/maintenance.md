@@ -46,7 +46,7 @@ Switching it on twice replaces the message and keeps `since`. The message is pla
 
 ## Move library under maintenance (milestone 13)
 
-**Bind address** (Server page, `PUT /api/v1/settings/network`) is also allowed only while maintenance is `on` (`409 maintenance_required`): it ends with a server restart, so nobody should be working. Rules: [qpkg.md § Bind address](qpkg.md#bind-address).
+**Bind address** (Server page, `PUT /api/v1/settings/network`) is also allowed only while maintenance is `on` (`409 maintenance_required`): it ends with a server restart, so nobody should be working. Rules: [deployment.md § Bind address](deployment.md#bind-address).
 
 **Move library** (Server page, `PUT /api/v1/settings`) used to run in one long request while users kept working: the library was detached for the whole copy, requests in between failed, a crash mid-copy could leave the files split, and a multi-hundred-GB copy could outlast the HTTP request. It is now protected in five ways.
 

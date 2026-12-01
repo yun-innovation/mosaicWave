@@ -1,5 +1,5 @@
 # Assemble a QDK tree under dist/qpkg/mosaicWave (gitignored).
-# Then run .\scripts\pack-qpkg.cmd (qbuild). See doc/qpkg.md.
+# Then run .\scripts\pack-qpkg.cmd (qbuild). See doc/deployment.md.
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot

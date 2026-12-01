@@ -2,7 +2,7 @@
 
 Settings, Browse (`GET /api/v1/fs/list`), and Save folder accept a **host path** or a **remote share URL**. Remote URLs are mapped to a filesystem folder. That is **not** a new FileStore backend: originals still go through `LocalFileStore` on the resolved path. Code: `src/server/mosaicwave/storage/smbpath.py`. Browse lists as **this process** (Mac debug and the installer both run as a system service). It does not retry as the GUI user or treat a Finder mount as readable.
 
-Related: [storage.md](storage.md) (data dir), [filestore.md](filestore.md) (I/O after the path is a folder), [qpkg.md](qpkg.md) (macOS LaunchDaemon).
+Related: [storage.md](storage.md) (data dir), [filestore.md](filestore.md) (I/O after the path is a folder), [deployment.md](deployment.md) (macOS LaunchDaemon).
 
 ## Accepted text
 

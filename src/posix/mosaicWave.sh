@@ -99,10 +99,10 @@ web_port() {
 }
 
 # Explicit bind choice (address or comma list). Set MOSAICWAVE_HOST=0.0.0.0 for all interfaces
-# (prefer a reverse proxy + TLS on a public host — see doc/qpkg.md).
+# (prefer a reverse proxy + TLS on a public host — see doc/deployment.md).
 bind_host() {
     # Only an explicit startup choice. Without one, mosaicwave.serve uses the address saved on the admin
-    # Server page, then 127.0.0.1 (doc/qpkg.md, Bind address). The script never picks a default itself.
+    # Server page, then 127.0.0.1 (doc/deployment.md, Bind address). The script never picks a default itself.
     printf '%s' "${MOSAICWAVE_HOST:-}" | tr -d ' \t\r\n'
 }
 

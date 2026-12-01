@@ -20,7 +20,7 @@ function parseAddresses(text: string): string[] {
 /**
  * Admin Server page, Network: which addresses the server listens on (this computer only, every
  * interface, or a typed list). Changing it restarts the server, so it needs maintenance mode.
- * Rules and failure handling: doc/qpkg.md § Bind address.
+ * Rules and failure handling: doc/deployment.md § Bind address.
  */
 export function NetworkSection({ maintenance, waitForRestart }: Props) {
   const { t } = useTranslation(["settings"]);

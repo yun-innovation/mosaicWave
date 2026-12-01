@@ -1,6 +1,6 @@
 """Which addresses the API listens on, and how the server starts on them.
 
-One rule for every instance (debug and packaged, every OS); see ``doc/qpkg.md`` § Bind address.
+One rule for every instance (debug and packaged, every OS); see ``doc/deployment.md`` § Bind address.
 Highest first: an explicit startup choice (``MOSAICWAVE_HOST`` or ``--host``), the saved setting
 (``web_bind`` in the bootstrap ``config.json``), the platform default. The launchers only run
 ``python -m mosaicwave.serve``; they never pick an address themselves.
@@ -406,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(prog="python -m mosaicwave.serve", description="Run the mosaicWave API.")
     parser.add_argument("--host", help="explicit bind address or comma-separated list (beats the saved setting)")
-    parser.add_argument("--port", type=int, help="explicit port (beats the saved port; default: see qpkg.md)")
+    parser.add_argument("--port", type=int, help="explicit port (beats the saved port; default: see deployment.md)")
     parser.add_argument("--reload", action="store_true", help="debug: restart on code changes")
     parser.add_argument("--print-port", action="store_true", help="print the port that would be used and exit")
     parser.add_argument("--print-hosts", action="store_true", help="print the addresses that would be used, comma separated, and exit")

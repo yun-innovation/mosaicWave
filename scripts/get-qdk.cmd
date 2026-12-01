@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-rem Download the QDK .deb into tools\ for WSL apt install. See doc/qpkg.md.
+rem Download the QDK .deb into tools\ for WSL apt install. See doc/deployment.md.
 rem Usage: get-qdk.cmd [amd64|arm64|armhf] [/force]
 
 set "VER=2.5.3"

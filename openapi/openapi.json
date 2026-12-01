@@ -2297,7 +2297,7 @@
       },
       "put": {
         "summary": "Put Network",
-        "description": "Save the bind address and/or port and restart. Needs maintenance mode; see ``doc/qpkg.md``.",
+        "description": "Save the bind address and/or port and restart. Needs maintenance mode; see ``doc/deployment.md``.",
         "operationId": "put_network_api_v1_settings_network_put",
         "requestBody": {
           "content": {

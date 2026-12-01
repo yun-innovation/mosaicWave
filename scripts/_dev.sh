@@ -10,7 +10,7 @@ VENV_PYTHON="${VENV_DIR}/bin/python"
 # Address the Next dev server (web, :3000) binds to. It follows the API: the first non-loopback address the
 # API will listen on (the admin Server page setting, or MOSAICWAVE_HOST if you set it), else 127.0.0.1.
 # MOSAICWAVE_DEV_HOST overrides it. The API (:8000) is started by mosaicwave.serve with no --host
-# (doc/qpkg.md, Bind address).
+# (doc/deployment.md, Bind address).
 DEV_HOST_PINNED="${MOSAICWAVE_DEV_HOST:-}"  # set by the user before starting: never re-derived
 resolve_dev_host() {
     DEV_HOST="${DEV_HOST_PINNED}"

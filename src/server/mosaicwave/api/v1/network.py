@@ -119,7 +119,7 @@ def put_network(
     body: NetworkIn,
     _admin: User = Depends(require_admin),
 ) -> NetworkOut:
-    """Save the bind address and/or port and restart. Needs maintenance mode; see ``doc/qpkg.md``."""
+    """Save the bind address and/or port and restart. Needs maintenance mode; see ``doc/deployment.md``."""
     if body.mode is None and body.port is None:
         raise ApiError(400, "bind_invalid", "nothing to change", {"message": "nothing to change"})
     if body.mode is not None and _address_locked():
