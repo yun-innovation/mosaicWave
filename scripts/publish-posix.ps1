@@ -1,5 +1,5 @@
 # Assemble Linux/macOS install tree under dist/posix/mosaicWave. Then pack-posix.
-# See doc/qpkg.md.
+# See doc/deployment.md.
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -47,6 +47,7 @@ Get-ChildItem (Join-Path $Stage "server") -Recurse -Directory -Filter "__pycache
 Copy-Item (Join-Path $OutDir "*") (Join-Path $Stage "web") -Recurse -Force
 Copy-Item (Join-Path $RepoRoot "src\qpkg\shared\requirements.txt") (Join-Path $Stage "requirements.txt")
 Copy-Item (Join-Path $PosixDir "mosaicWave.sh") $Stage
+Copy-Item (Join-Path $PosixDir "wipe.sh") $Stage
 Copy-Item (Join-Path $PosixDir "install.sh") $Stage
 Copy-Item (Join-Path $PosixDir "uninstall.sh") $Stage
 Copy-Item (Join-Path $PosixDir "mosaicWave.service") $Stage
@@ -65,7 +66,7 @@ function Strip-Cr([string]$Path) {
     $utf8 = New-Object System.Text.UTF8Encoding $false
     [IO.File]::WriteAllText($Path, $text, $utf8)
 }
-foreach ($name in @("mosaicWave.sh", "install.sh", "uninstall.sh", "mosaicWave.service", "com.mosaicwave.app.plist", "macos-Info.plist", "macos-open.sh", "macos-open.c", "_port.sh", "port-who.sh", "port-kill.sh")) {
+foreach ($name in @("mosaicWave.sh", "wipe.sh", "install.sh", "uninstall.sh", "mosaicWave.service", "com.mosaicwave.app.plist", "macos-Info.plist", "macos-open.sh", "macos-open.c", "_port.sh", "port-who.sh", "port-kill.sh")) {
     Strip-Cr (Join-Path $Stage $name)
 }
 
