@@ -44,7 +44,10 @@ server {
     server_name fileserver.example;
 
     # Photos and videos are big; do not cap or buffer uploads.
+    # Do not listen on 8090 here: that port is mosaicWave's. nginx only on 80/443.
     client_max_body_size 0;
+    large_client_header_buffers 4 32k;
+    client_header_buffer_size 8k;
     proxy_request_buffering off;
     proxy_read_timeout 3600s;
     proxy_send_timeout 3600s;
@@ -101,3 +104,5 @@ Do not open 8090. If you ever change mosaicWave to listen on all interfaces (`MO
 | Works on the LAN, not from outside | the router does not forward 80 and 443 to this machine, or the name does not point at your public address |
 | Sign-in loops on `https://` | `X-Forwarded-Proto $scheme;` is missing, so the cookie is not treated as secure |
 | mosaicWave stops after you log out | `sudo loginctl enable-linger "$USER"` was not run |
+| `500` on `127.0.0.1:8090/` and the answer says `Server: nginx` | nginx is listening on 8090 as well. Remove that `listen`, reload nginx, then `mosaicWave.sh restart` |
+| `400 Request Header Or Cookie Too Large` | The browser sent a large Cookie header. Clear cookies for the site, or raise `large_client_header_buffers` as in the sample |
