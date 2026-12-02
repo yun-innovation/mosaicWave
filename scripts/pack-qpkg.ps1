@@ -1,4 +1,4 @@
-# Run qbuild on dist/qpkg/mosaicWave via WSL. Staging: publish-qpkg. See doc/qpkg.md.
+# Run qbuild on dist/qpkg/mosaicWave via WSL. Staging: publish-qpkg. See doc/deployment.md.
 # No args: x86_64 and arm_64. Pass a QDK arch (or x64 / arm64) to pack only that platform.
 
 $ErrorActionPreference = "Stop"
@@ -10,7 +10,7 @@ if (-not (Test-Path $Cfg)) {
 }
 
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
-    throw "wsl.exe not found. Install WSL and QDK; see doc/qpkg.md"
+    throw "wsl.exe not found. Install WSL and QDK; see doc/deployment.md"
 }
 
 function Get-WslPath([string]$WinPath) {
@@ -40,5 +40,5 @@ if ($args.Count -eq 0) {
 }
 & wsl.exe bash -lc $inner
 if ($LASTEXITCODE -ne 0) {
-    throw "qbuild failed (exit $LASTEXITCODE). Is QDK installed in WSL? See doc/qpkg.md"
+    throw "qbuild failed (exit $LASTEXITCODE). Is QDK installed in WSL? See doc/deployment.md"
 }

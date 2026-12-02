@@ -1,5 +1,5 @@
 #!/bin/sh
-# Assemble a QDK tree under dist/qpkg/mosaicWave. Then pack-qpkg.sh (qbuild). See doc/qpkg.md.
+# Assemble a QDK tree under dist/qpkg/mosaicWave. Then pack-qpkg.sh (qbuild). See doc/deployment.md.
 set -e
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 STAGE="${ROOT}/dist/qpkg/mosaicWave"

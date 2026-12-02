@@ -46,7 +46,7 @@ from mosaicwave.library.query import AssetListOut, AssetOut, MonthsOut, asset_to
 from mosaicwave.timezone import canonical_zone, zone_data_available
 from mosaicwave.library.sync import SyncChangesOut, pull_changes
 from mosaicwave.library.serve import original_file_response
-from mosaicwave.library.ownership import ensure_user_library
+from mosaicwave.library.ownership import ensure_user_library, source_root
 from mosaicwave.library.takeout import (
     filestore_for_source,
     index_media_file,
@@ -222,7 +222,7 @@ def _library_dest(request: Request, user: User) -> Path:
     session = request.app.state.library_dbs.factory(user.id)()
     try:
         lib = _own_library(request, session, user)
-        dest = Path(lib.root_uri)
+        dest = source_root(lib, _settings(request).data_dir)
         dest.mkdir(parents=True, exist_ok=True)
         session.commit()
         return dest
@@ -905,7 +905,7 @@ def scan_source(
     lib = _own_library(request, session, user)
     if source_id != lib.id:
         raise ApiError(404, "source_not_found", "source not found")
-    source = scan_folder(session, Path(lib.root_uri), owner_user_id=user.id)
+    source = scan_folder(session, source_root(lib, _settings(request).data_dir), owner_user_id=user.id)
     session.flush()
     return _source_out(session, source, perm="write", owned=True)
 
@@ -1033,7 +1033,7 @@ def post_takeout(
     if not report.import_root:
         raise ApiError(400, "takeout_no_photos", str(NoPhotosFound()))
     lib = _own_library(request, session, user)
-    dest = Path(lib.root_uri)
+    dest = source_root(lib, _settings(request).data_dir)
     dest.mkdir(parents=True, exist_ok=True)
     runner: ImportJobRunner = request.app.state.import_jobs
     try:

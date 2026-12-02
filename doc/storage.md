@@ -168,7 +168,7 @@ source
 | Column | Role |
 | --- | --- |
 | `backend` | FileStore id. v1: `local`. Later: e.g. `s3` |
-| `root_uri` | For `local`: host filesystem path. Never sent to web/mobile |
+| `root_uri` | For `local`: a user's own library is stored portable, `mw-data:libraries/{user_id}`, and expanded against the current data folder when read (`library/ownership.py` `source_root`), so moving the data folder, restoring elsewhere or a changed volume never leaves it pointing at a folder that is gone. Any other source (a folder outside `libraries/`, a Takeout dump) is an absolute host path. A library created before this keeps its absolute path and still works; Move library rewrites those. Never sent to web/mobile |
 | `kind` | How we interpret the tree (`folder` vs Takeout layout) |
 
 `root_path` in earlier drafts is this `root_uri`. Do not keep both.

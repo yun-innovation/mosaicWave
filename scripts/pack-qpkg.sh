@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run qbuild on dist/qpkg/mosaicWave. Requires QDK. See doc/qpkg.md.
+# Run qbuild on dist/qpkg/mosaicWave. Requires QDK. See doc/deployment.md.
 # No args: every shipped arch. One or more args: only those (QDK names, or x64 / arm64 aliases).
 set -e
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -24,7 +24,7 @@ fi
 
 if ! command -v qbuild >/dev/null 2>&1; then
   echo "qbuild not found. Install QDK in this environment (WSL .deb or NAS QPKG)."
-  echo "See doc/qpkg.md"
+  echo "See doc/deployment.md"
   exit 1
 fi
 
@@ -46,12 +46,12 @@ done
 
 cd "${STAGE}"
 # Belt-and-suspenders: CR in qpkg.cfg makes QPKG_NAME/VER include ^M (bad filename, no icons).
-for f in qpkg.cfg package_routines shared/mosaicWave.sh shared/requirements.txt; do
+for f in qpkg.cfg package_routines shared/mosaicWave.sh shared/wipe.sh shared/requirements.txt; do
   if [ -f "${STAGE}/${f}" ]; then
     tr -d '\r' < "${STAGE}/${f}" > "${STAGE}/${f}.lf" && mv "${STAGE}/${f}.lf" "${STAGE}/${f}"
   fi
 done
-chmod +x "${STAGE}/shared/mosaicWave.sh"
+chmod +x "${STAGE}/shared/mosaicWave.sh" "${STAGE}/shared/wipe.sh"
 
 for ARCH in ${ARCHS}; do
   echo "qbuild --build-arch ${ARCH} in ${STAGE}"

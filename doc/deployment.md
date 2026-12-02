@@ -1,4 +1,4 @@
-# QPKG and standalone hosts
+# Deployment: QPKG and standalone hosts
 
 How to run the **same Python app** as a QNAP package or as a standalone process. Product runtime is Python only (no Node). Web UI is a Next.js **static export** served by FastAPI.
 
@@ -311,5 +311,5 @@ The server talks to QTS `authLogin.cgi` on **localhost** using the System web po
 mosaicWave binds **HTTP** (QPKG default `0.0.0.0:8090`, Windows MSI `127.0.0.1:8090`, local debug `127.0.0.1:8000`). It does not terminate TLS.
 
 - **QTS:** Use the NAS certificate via Force SSL / stunnel on the QTS web port, or a reverse proxy QPKG (e.g. nginx, Caddy) that forwards to mosaicWave’s `Web_Port`.
-- **Standalone:** Put Caddy or nginx in front if the API is on the LAN. `MOSAICWAVE_HOST=0.0.0.0` (or **All interfaces** on the admin Server page) only after that (or firewall) is in place.
+- **Standalone:** Put Caddy or nginx in front if the API is on the LAN. A step-by-step nginx setup for Ubuntu: [nginx-ubuntu.md](nginx-ubuntu.md). `MOSAICWAVE_HOST=0.0.0.0` (or **All interfaces** on the admin Server page) only after that (or firewall) is in place.
 

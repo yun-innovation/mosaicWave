@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Windows MSI. Staging: scripts/publish-msi.cmd then pack-msi.cmd. See doc/qpkg.md. -->
+<!-- Windows MSI. Staging: scripts/publish-msi.cmd then pack-msi.cmd. See doc/deployment.md. -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package

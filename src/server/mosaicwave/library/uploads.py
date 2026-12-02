@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from mosaicwave.config import Settings
 from mosaicwave.library.media import guess_mime, is_media, taken_at_from_exif, taken_at_from_video
+from mosaicwave.library.ownership import source_root
 from mosaicwave.library.takeout import datetime_from_mtime, index_media_file
 from mosaicwave.models import Asset, Source, iso_utc, new_id
 from mosaicwave.storage.filestore import LocalFileStore
@@ -330,9 +331,10 @@ def finish(session: Session, source: Source, folder: Path, meta: UploadMeta) -> 
         taken = taken.replace(tzinfo=timezone.utc)
     taken = taken.astimezone(timezone.utc)
 
-    library = LocalFileStore(source.root_uri)
+    root = source_root(source)
+    library = LocalFileStore(root)
     rel = _free_name(library, f"{FOLDER}/{taken.year:04d}", meta.filename)
-    dest = Path(source.root_uri) / rel
+    dest = root / rel
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(os.fspath(staged), os.fspath(dest))
     stamp = taken.timestamp()

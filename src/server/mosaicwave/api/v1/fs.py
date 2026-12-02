@@ -11,7 +11,7 @@ from mosaicwave.auth.deps import get_library_session, require_user
 from mosaicwave.export import export_user_dir
 from mosaicwave.libbackup import user_backup_dir
 from mosaicwave.library.fsbrowse import list_host_dir
-from mosaicwave.library.ownership import library_root, user_library
+from mosaicwave.library.ownership import library_root, source_root, user_library
 from mosaicwave.models import User
 
 router = APIRouter()
@@ -57,7 +57,7 @@ def fs_list(
         raise ApiError(403, "admin_only", "admin only")
     settings = request.app.state.settings
     existing = user_library(session, user)
-    mine = Path(existing.root_uri).resolve() if existing and existing.root_uri else None
+    mine = source_root(existing, settings.data_dir).resolve() if existing and existing.root_uri else None
     libraries = library_root(settings.data_dir, user.id).parent.resolve()
     try:
         listing = list_host_dir(path, kind)

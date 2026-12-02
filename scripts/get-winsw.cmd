@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Download WinSW x64 into tools\ for pack-msi. See doc/qpkg.md.
+rem Download WinSW x64 into tools\ for pack-msi. See doc/deployment.md.
 rem Usage: get-winsw.cmd [/force]
 
 set "VER=2.12.0"

@@ -1,4 +1,4 @@
-"""Bind address: one rule for every instance (doc/qpkg.md § Bind address)."""
+"""Bind address: one rule for every instance (doc/deployment.md § Bind address)."""
 
 from __future__ import annotations
 

@@ -33,7 +33,7 @@ Env override: `MOSAICWAVE_DATA_DIR` wins over Settings / `config.json`. The bind
 
 ## Env and config keys
 
-- Env: `MOSAICWAVE_DATA_DIR`, `MOSAICWAVE_PROFILE` (`dev` / `prod`), `MOSAICWAVE_PORT` (explicit startup port; unset = saved `web_port`, then the launcher's `MOSAICWAVE_PORT_DEFAULT`, then 8000), `MOSAICWAVE_HOST` (explicit startup bind choice, address or comma list; unset = saved `web_bind`, then platform default; see [qpkg.md](qpkg.md#bind-address)), `MOSAICWAVE_WEB_ROOT`
+- Env: `MOSAICWAVE_DATA_DIR`, `MOSAICWAVE_PROFILE` (`dev` / `prod`), `MOSAICWAVE_PORT` (explicit startup port; unset = saved `web_port`, then the launcher's `MOSAICWAVE_PORT_DEFAULT`, then 8000), `MOSAICWAVE_HOST` (explicit startup bind choice, address or comma list; unset = saved `web_bind`, then platform default; see [deployment.md](deployment.md#bind-address)), `MOSAICWAVE_WEB_ROOT`
 - `config.json` (examples): `data_dir_smb`, `data_dir_mount`, `web_bind` (`mode`, `addresses`), `web_port` (number; the file `web.port` beside it is only the port the server last used) — see Settings / [smb-paths.md](smb-paths.md)
 
 ## Locales and translation keys

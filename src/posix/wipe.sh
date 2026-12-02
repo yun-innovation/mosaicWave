@@ -5,4 +5,4 @@
 #   ./wipe.sh --storage
 set -e
 HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-exec "${HERE}/mosaicWave.sh" wipe "$@"
+exec sh "${HERE}/mosaicWave.sh" wipe "$@"

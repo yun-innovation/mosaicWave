@@ -146,7 +146,7 @@ Illustrative v1 surface (names can change; behavior should not):
 | GET | `/api/v1/users` | List app users (any signed-in user; for share picker). Create members is still **admin** `PUT` |
 | PUT | `/api/v1/users` | Create/update local user or role (**admin**) |
 | GET | `/api/v1/settings` | Host **App data folder** (`app_dir`) and **Library folder** (`data_dir`) (**admin**). `backup_dir` is where site backups are written. `data_dir_smb` is the durable `smb://` URL when the library is on a NAS. `data_dir_mount` is the macOS share-root dest. `env_override` is true when `MOSAICWAVE_DATA_DIR` is set |
-| GET | `/api/v1/settings/network` | **Admin.** Bind address and port: saved `{mode, addresses}`, the `effective` addresses and their `source` (`startup`, `saved`, `default`), `startup_locked` (an explicit startup address is in force); `port` (saved, else offered), `effective_port`, `port_source`, `port_startup_locked`; and the last bind `failure` from `bind-failure.json` (or null). Rules and failure handling: [qpkg.md § Bind address](qpkg.md#bind-address) |
+| GET | `/api/v1/settings/network` | **Admin.** Bind address and port: saved `{mode, addresses}`, the `effective` addresses and their `source` (`startup`, `saved`, `default`), `startup_locked` (an explicit startup address is in force); `port` (saved, else offered), `effective_port`, `port_source`, `port_startup_locked`; and the last bind `failure` from `bind-failure.json` (or null). Rules and failure handling: [deployment.md § Bind address](deployment.md#bind-address) |
 | POST | `/api/v1/site/id/reset` | **Admin.** Make this a new server: a new `server_id` and a higher `data_epoch`; returns both ([mobile.md § Server identity](mobile.md#server-identity)) |
 | PUT | `/api/v1/settings/network` | **Admin.** Body `{mode?: "local"\|"all"\|"list", addresses?, port?}`; send only what changes. Saves `web_bind` and `web_port` in the bootstrap `config.json` and restarts the API (`restarting: true`). **409** `maintenance_required` (maintenance mode must be on), `bind_startup_locked`, `port_startup_locked`; **400** `bind_invalid`, `bind_not_local`, `port_invalid`, `port_in_use` |
 | PUT | `/api/v1/settings` | Move libraries + blobs + backups + exports (**admin**; the databases stay in the app data folder). Starts a cancellable `data_dir_move` job and returns it; follow with `GET /jobs/{id}` (`restarting`, `notice` in the result). App data folder (`app_dir`) keeps `session.key` / `config.json`. Returning to `app_dir` replaces leftover library files. Pointer in bootstrap `config.json` (`data_dir` plus `data_dir_smb` / `data_dir_mount` when on a share — remounted at process start). Optional `mount_point` with `smb://`. `smb://` / UNC: [smb-paths.md](smb-paths.md). NAS save keeps the live mount (`restarting` false). A local-folder save ends with `restarting: true` on the job and the API process exits. **409** if env is set, maintenance mode is not on (`maintenance_required`), a job is running, or dest already has a library (not when dest is the app data folder). While it runs, library requests answer `503 data_dir_moving` ([maintenance.md](maintenance.md)) |
@@ -331,7 +331,7 @@ src/server/               # Python package, copied into QPKG by pack script
 src/web/                  # Next app; pack script runs next build → shared/web
 ```
 
-Publish: `scripts/publish-qpkg.ps1` (or `.sh`) → `dist/qpkg/mosaicWave/`. Pack: `scripts/pack-qpkg.ps1` (or `.sh`) runs **QDK `qbuild`** (WSL on Windows). Procedure: [qpkg.md](qpkg.md).
+Publish: `scripts/publish-qpkg.ps1` (or `.sh`) → `dist/qpkg/mosaicWave/`. Pack: `scripts/pack-qpkg.ps1` (or `.sh`) runs **QDK `qbuild`** (WSL on Windows). Procedure: [deployment.md](deployment.md).
 
 Start script:
 
@@ -353,7 +353,7 @@ src/msi/
   shared/mosaicWave-run.cmd
 ```
 
-Publish: `scripts/publish-msi.ps1` → `dist/msi/mosaicWave/`. Pack: `scripts/pack-msi.ps1` (WiX) → `dist/msi/mosaicWave_0.1.1_x64.msi`. Bind `127.0.0.1` and installer **PORT** (default 8090, Web / API page). **INSTALLSERVICE** (default 1) installs the WinSW service; 0 is files only. Start Menu + desktop shortcuts follow that port. `MOSAICWAVE_PROFILE=prod` (library `%PROGRAMDATA%\mosaicWave`). Do **not** set `MOSAICWAVE_DATA_DIR` so Settings can still move it; uninstall leaves ProgramData. Local debug is `%PROGRAMDATA%\mosaicWave-dev`. Python 3.10+ is a host dependency. Procedure: [qpkg.md](qpkg.md).
+Publish: `scripts/publish-msi.ps1` → `dist/msi/mosaicWave/`. Pack: `scripts/pack-msi.ps1` (WiX) → `dist/msi/mosaicWave_0.1.1_x64.msi`. Bind `127.0.0.1` and installer **PORT** (default 8090, Web / API page). **INSTALLSERVICE** (default 1) installs the WinSW service; 0 is files only. Start Menu + desktop shortcuts follow that port. `MOSAICWAVE_PROFILE=prod` (library `%PROGRAMDATA%\mosaicWave`). Do **not** set `MOSAICWAVE_DATA_DIR` so Settings can still move it; uninstall leaves ProgramData. Local debug is `%PROGRAMDATA%\mosaicWave-dev`. Python 3.10+ is a host dependency. Procedure: [deployment.md](deployment.md).
 
 ## Linux / macOS packaging
 
@@ -368,7 +368,7 @@ src/posix/
   mosaicWave.icns / mosaicWave-icon.png  # Finder app icon (iconutil on install)
 ```
 
-Publish: `scripts/publish-posix.ps1` (or `.sh`) → `dist/posix/mosaicWave/`. Pack: `scripts/pack-posix.ps1` (or `.sh`) → `dist/posix/mosaicWave_0.1.1_posix.tar.gz`. On the target: `sh install.sh` (macOS: `sudo sh install.sh`; LaunchDaemon — do not run `mosaicWave.sh start` as a normal user). Bind `127.0.0.1:8090`. Do **not** set `MOSAICWAVE_DATA_DIR` so Settings can still move it. Data: Linux `~/.local/share/mosaicWave` (debug `mosaicWave-dev`); macOS packaged `/Library/Application Support/mosaicWave` (`MOSAICWAVE_PROFILE=prod`); local Mac debug `/Library/Application Support/mosaicWave-dev`. Python 3.10+ is a host dependency. Procedure: [qpkg.md](qpkg.md).
+Publish: `scripts/publish-posix.ps1` (or `.sh`) → `dist/posix/mosaicWave/`. Pack: `scripts/pack-posix.ps1` (or `.sh`) → `dist/posix/mosaicWave_0.1.1_posix.tar.gz`. On the target: `sh install.sh` (macOS: `sudo sh install.sh`; LaunchDaemon — do not run `mosaicWave.sh start` as a normal user). Bind `127.0.0.1:8090`. Do **not** set `MOSAICWAVE_DATA_DIR` so Settings can still move it. Data: Linux `~/.local/share/mosaicWave` (debug `mosaicWave-dev`); macOS packaged `/Library/Application Support/mosaicWave` (`MOSAICWAVE_PROFILE=prod`); local Mac debug `/Library/Application Support/mosaicWave-dev`. Python 3.10+ is a host dependency. Procedure: [deployment.md](deployment.md).
 
 ## Authentication
 

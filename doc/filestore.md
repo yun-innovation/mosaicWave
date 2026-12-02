@@ -38,7 +38,7 @@ Examples under a source rooted at `D:\Pictures`:
 | `D:\Pictures\IMG_0001.jpg` | `IMG_0001.jpg` |
 | `D:\Pictures\2024\trip\a.jpg` | `2024/trip/a.jpg` |
 
-`source.root_uri` is the host locator (`D:\Pictures`, `/share/Photos`, …). Clients never receive it. Folder UI, if added, splits `relative_path` — there is no `folder` table.
+`source.root_uri` is the host locator (`D:\Pictures`, `/share/Photos`, …), or `mw-data:libraries/{user_id}` for a user's own library, expanded against the current data folder ([storage.md](storage.md)). Clients never receive it. Folder UI, if added, splits `relative_path` — there is no `folder` table.
 
 ## Protocol
 

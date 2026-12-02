@@ -20,7 +20,7 @@ A self-hosted, multi-platform photo and video library: a Python API, a static we
 | QNAP (QTS 5+, x86_64) | QPKG |
 | Linux, macOS | Tarball with `install.sh` |
 
-Build and install details: [doc/qpkg.md](doc/qpkg.md).
+Build and install details: [doc/deployment.md](doc/deployment.md).
 
 ## Quick start (development)
 

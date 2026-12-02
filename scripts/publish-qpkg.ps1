@@ -1,5 +1,5 @@
 # Assemble a QDK tree under dist/qpkg/mosaicWave (gitignored).
-# Then run .\scripts\pack-qpkg.cmd (qbuild). See doc/qpkg.md.
+# Then run .\scripts\pack-qpkg.cmd (qbuild). See doc/deployment.md.
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -55,6 +55,7 @@ New-Item -ItemType Directory -Path (Join-Path $Stage "shared\web") | Out-Null
 Write-UnixFile (Join-Path $QpkgDir "qpkg.cfg") (Join-Path $Stage "qpkg.cfg")
 Write-UnixFile (Join-Path $QpkgDir "package_routines") (Join-Path $Stage "package_routines")
 Write-UnixFile (Join-Path $QpkgDir "shared\mosaicWave.sh") (Join-Path $Stage "shared\mosaicWave.sh")
+Write-UnixFile (Join-Path $QpkgDir "shared\wipe.sh") (Join-Path $Stage "shared\wipe.sh")
 Write-UnixFile (Join-Path $QpkgDir "shared\requirements.txt") (Join-Path $Stage "shared\requirements.txt")
 
 Copy-Item (Join-Path $ServerDir "mosaicwave") (Join-Path $Stage "shared\server\mosaicwave") -Recurse

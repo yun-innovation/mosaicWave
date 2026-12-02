@@ -22,6 +22,7 @@ from mosaicwave.db import make_engine
 from mosaicwave.identity import instance_id_for
 from mosaicwave.library.dbs import LibraryDbs
 from mosaicwave.library.importjob import ImportJobRunner, recover_interrupted_jobs
+from mosaicwave.library.ownership import set_data_dir
 from mosaicwave.storage.blobstore import LocalBlobStore
 
 
@@ -33,6 +34,7 @@ def attach_runtime(app: FastAPI, settings: Settings, *, recover: bool = False) -
     factory = sessionmaker(engine, expire_on_commit=False)
     blobs = LocalBlobStore(settings.blob_dir)
     app.state.settings = settings
+    set_data_dir(settings.data_dir)  # what `mw-data:` library paths are relative to
     app.state.session_secret = session_secret_for(
         Path(settings.bootstrap_dir or settings.data_dir),
         settings.session_secret,

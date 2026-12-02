@@ -21,6 +21,7 @@ from mosaicwave.library.media import (
     taken_at_from_sidecar,
     taken_at_from_video,
 )
+from mosaicwave.library.ownership import portable_form, source_root
 from mosaicwave.library.sync import assign_sync_rev
 from mosaicwave.models import Album, AlbumAsset, Asset, Source, new_id, utcnow
 from mosaicwave.storage.filestore import FileStore, LocalFileStore
@@ -39,9 +40,14 @@ def _touch(row: Asset | Album | AlbumAsset | Source) -> None:
 
 
 def _ensure_source(session: Session, root: Path, kind: str, *, owner_user_id: str | None = None) -> Source:
-    uri = str(root.resolve())
+    host_path = str(root.resolve())
+    # A folder inside the data folder's libraries/ is stored in its portable form, and an older row may
+    # still hold the host path, so both are matched.
+    uri = portable_form(root) or host_path
     source = session.scalar(
-        select(Source).where(Source.root_uri == uri, Source.kind == kind, Source.deleted_at.is_(None))
+        select(Source).where(
+            Source.root_uri.in_({uri, host_path}), Source.kind == kind, Source.deleted_at.is_(None)
+        )
     )
     if source:
         if owner_user_id and source.owner_user_id not in (None, owner_user_id):
@@ -233,7 +239,7 @@ def _tombstone_missing_paths(session: Session, source: Source, seen: set[str]) -
 
 
 def filestore_for_source(source: Source) -> FileStore:
-    root = Path(source.root_uri)
+    root = source_root(source)
     if source.kind == "takeout":
         _base, store = takeout_store_for(root)
         return store
