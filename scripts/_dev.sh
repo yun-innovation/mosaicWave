@@ -106,7 +106,9 @@ ensure_api() {
 }
 
 ensure_web() {
-    if [ -d "${WEB_DIR}/node_modules" ]; then
+    stamp="${WEB_DIR}/node_modules/.mosaicwave-npm-stamp"
+    # Install again when package-lock.json changed since the last good install (a pull keeps node_modules).
+    if [ -f "${stamp}" ] && [ ! "${WEB_DIR}/package-lock.json" -nt "${stamp}" ]; then
         return 0
     fi
     echo "Installing npm packages..."
@@ -117,6 +119,7 @@ ensure_web() {
             return 1
         }
     fi
+    run_as_invoker touch "${stamp}"
 }
 
 listen_pids() {

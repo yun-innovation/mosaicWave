@@ -19,7 +19,9 @@ function Write-UnixFile([string] $Src, [string] $Dest) {
     [IO.File]::WriteAllText($Dest, $text, $utf8)
 }
 
-if (-not (Test-Path (Join-Path $WebDir "node_modules"))) {
+$NpmStamp = Join-Path $WebDir "node_modules\.mosaicwave-npm-stamp"
+# Install again when package-lock.json changed since the last good install (a pull keeps node_modules).
+if (-not (Test-Path $NpmStamp) -or (Get-Item (Join-Path $WebDir "package-lock.json")).LastWriteTime -gt (Get-Item $NpmStamp).LastWriteTime) {
     Write-Host "Installing npm packages..."
     Push-Location $WebDir
     try {
@@ -29,6 +31,7 @@ if (-not (Test-Path (Join-Path $WebDir "node_modules"))) {
             npm install --no-audit --no-fund --strict-ssl false
             if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
         }
+        Set-Content -Path $NpmStamp -Value (Get-Date -Format o)
     } finally {
         Pop-Location
     }

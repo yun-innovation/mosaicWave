@@ -45,6 +45,8 @@ From the repo root:
 
 That runs every `publish-*` / `pack-*` (MSI, QPKG, Linux/macOS). One target: `.\scripts\publish.cmd msi` (or `qpkg`, `posix`) and the matching `pack.cmd`. QPKG arch still works: `.\scripts\pack.cmd qpkg x86_64`, or `.\scripts\pack.cmd x86_64` (all targets; the arch goes to `pack-qpkg`). The `publish-msi.cmd` / `pack-msi.cmd` (and qpkg/posix) names still work.
 
+**npm packages:** `publish-*` and the dev start scripts run `npm install` in `src/web` when `node_modules` is missing or `package-lock.json` is newer than the stamp file `node_modules/.mosaicwave-npm-stamp` written after the last good install. So a `git pull` that changes the lock file (for example a Next.js upgrade) is picked up on the next run; the first run after this change installs once because there is no stamp yet. To force a clean install, delete `src/web/node_modules`.
+
 ### Windows MSI (`publish-msi` / `pack-msi`)
 
 Same app as the one-process serve: static web + uvicorn, `platform=standalone`, library in `%PROGRAMDATA%\mosaicWave` (not inside Program Files). Uninstall removes the program and, if present, the Windows service; **it does not delete ProgramData**. Local `scripts\start.cmd` uses `%PROGRAMDATA%\mosaicWave-dev` so debug does not share the MSI library.
