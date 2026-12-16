@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import base64
-import logging
 import os
 import socket
 import ssl
 import subprocess
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,8 +16,6 @@ from sqlalchemy.orm import Session
 
 from mosaicwave.auth.passwords import hash_password, verify_password
 from mosaicwave.models import LocalCredential, User, new_id, utcnow
-
-_log = logging.getLogger("mosaicwave.qnapauth")
 
 PROVIDER_LOCAL = "local"
 PROVIDER_QNAP = "qnap"
@@ -234,19 +230,10 @@ _good_cgi_base: str | None = None
 
 
 def _qnap_cgi_try_base(base: str, encoded: str, payload: bytes, timeout: float) -> str | None:
-    for method, call in (
-        ("GET", lambda: _http_cgi_body(f"{base}?{encoded}", None, timeout)),
-        ("POST", lambda: _http_cgi_body(base, payload, timeout)),
+    for body in (
+        _http_cgi_body(f"{base}?{encoded}", None, timeout),
+        _http_cgi_body(base, payload, timeout),
     ):
-        t0 = time.monotonic()
-        body = call()
-        _log.warning(
-            "qnap-auth http %s %s %.2fs body=%s",
-            method,
-            base,
-            time.monotonic() - t0,
-            "yes" if body else "no",
-        )
         if body:
             return _strip_cgi_body(body)
     return None
@@ -299,7 +286,6 @@ def _qnap_cgi_direct(query: dict[str, str], timeout: float) -> str | None:
         except (OSError, subprocess.TimeoutExpired):
             continue
         raw = proc.stdout or b""
-        _log.warning("qnap-auth direct %s reply=%s", cgi, "yes" if raw.strip() else "no")
         if raw.strip():
             return _strip_cgi_body(raw)
     return None
@@ -361,21 +347,14 @@ def verify_qnap_password(username: str, password: str) -> str | None:
     if not _looks_like_qts() and not os.environ.get("MOSAICWAVE_QNAP_CGI"):
         raise AuthUnavailable("QNAP login is only available on QTS")
     answered = False
-    for variant, pwd in enumerate(_qnap_pwd_variants(password)):
+    for pwd in _qnap_pwd_variants(password):
         xml_text = _qnap_cgi_get(
             {"user": username, "pwd": pwd, "service": "1", "serviceKey": "1"},
             _QNAP_LOGIN_TIMEOUT,
         )
         if not xml_text:
-            _log.warning("qnap-auth variant=%d no reply", variant)
             raise AuthUnavailable("QNAP auth service is not reachable")
         subject = _parse_qnap_auth(xml_text)
-        _log.warning(
-            "qnap-auth variant=%d verdict=%s passed=%s",
-            variant,
-            _qnap_has_verdict(xml_text),
-            bool(subject),
-        )
         if subject:
             return subject
         if _qnap_has_verdict(xml_text):
