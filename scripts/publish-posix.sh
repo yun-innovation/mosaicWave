@@ -7,12 +7,15 @@ WEB="${ROOT}/src/web"
 SERVER="${ROOT}/src/server"
 POSIX="${ROOT}/src/posix"
 
-if [ ! -d "${WEB}/node_modules" ]; then
+STAMP="${WEB}/node_modules/.mosaicwave-npm-stamp"
+# Install again when package-lock.json changed since the last good install (a pull keeps node_modules).
+if [ ! -f "${STAMP}" ] || [ "${WEB}/package-lock.json" -nt "${STAMP}" ]; then
   echo "Installing npm packages..."
   if ! ( cd "${WEB}" && npm install --no-audit --no-fund ); then
     echo "npm install failed (often TLS intercept). Retrying with --strict-ssl false."
     ( cd "${WEB}" && npm install --no-audit --no-fund --strict-ssl false )
   fi
+  touch "${STAMP}"
 fi
 echo "Building web export..."
 if [ -e "${WEB}/.next" ] && ! rm -f "${WEB}/.next/types/routes.d.ts" 2>/dev/null; then

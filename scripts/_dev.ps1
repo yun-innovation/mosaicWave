@@ -70,8 +70,9 @@ function Ensure-Api {
 }
 
 function Ensure-Web {
-    $modules = Join-Path $script:WebDir "node_modules"
-    if (Test-Path $modules) { return }
+    $stamp = Join-Path $script:WebDir "node_modules\.mosaicwave-npm-stamp"
+    # Install again when package-lock.json changed since the last good install (a pull keeps node_modules).
+    if ((Test-Path $stamp) -and -not ((Get-Item (Join-Path $script:WebDir "package-lock.json")).LastWriteTime -gt (Get-Item $stamp).LastWriteTime)) { return }
     Write-Host "Installing npm packages..."
     Push-Location $script:WebDir
     try {
@@ -81,6 +82,7 @@ function Ensure-Web {
             npm install --no-audit --no-fund --strict-ssl false
             if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
         }
+        Set-Content -Path $stamp -Value (Get-Date -Format o)
     } finally {
         Pop-Location
     }
