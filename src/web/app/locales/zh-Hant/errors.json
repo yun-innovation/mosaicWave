@@ -12,7 +12,7 @@
   "user_rejected": "無法儲存使用者：{{message}}",
   "credentials_required": "請輸入使用者名稱和密碼。",
   "invalid_credentials": "使用者名稱或密碼錯誤。",
-  "qnap_auth_unavailable": "目前無法使用 QNAP 登入：{{message}}",
+  "qnap_auth_unavailable": "無法連線到 NAS 的登入服務，請稍後再試。",
   "invalid_role": "角色必須是管理員或成員。",
   "local_users_unavailable": "QNAP 上不使用本機使用者。",
   "user_not_found": "找不到使用者。",
