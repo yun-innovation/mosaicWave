@@ -59,6 +59,7 @@ Open items only. Roadmap: ordered milestones in [roadmap.md](roadmap.md). The ea
   - [x] Fix: a wrong QNAP password answers `401 invalid_credentials` in about 4 s (the NAS's own delay) instead of `503 qnap_auth_unavailable` after about 26 s; the unreachable message is a plain sentence in all three languages; `tests/test_auth.py`; [deployment.md](deployment.md) — confirmed on a NAS
   - [x] Next.js upgraded to 16.5.2 (security update; `npm run build` and `i18n-check` pass)
   - [x] `publish-*` and the dev start scripts re-run `npm install` when `package-lock.json` is newer than the last good install ([deployment.md](deployment.md)); the `.ps1` scripts are untested on Windows
+  - [x] `src/web/next-env.d.ts` untracked and git-ignored (Next flips it between the dev and build form on every run); [testing.md](testing.md) no longer says to restore it
   - [x] Windows builds of the QPKG and posix packages include `wipe.sh`; `wipe.sh` runs `mosaicWave.sh` through `sh` so missing execute bits do not block it
   - [x] `doc/qpkg.md` renamed to [deployment.md](deployment.md); [nginx-ubuntu.md](nginx-ubuntu.md) is a short Ubuntu reverse-proxy guide
   - [ ] A photo whose original is really missing: log one warning, stop raising `thumb_rev` and saving a new placeholder on every visit, and answer with a real error (for example 404) so the clients can show a missing file
