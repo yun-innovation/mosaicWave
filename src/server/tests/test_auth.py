@@ -144,6 +144,53 @@ def test_qnap_cgi_http_then_direct(monkeypatch) -> None:
     assert _parse_qnap_auth(cdata) == "admin"
 
 
+_QTS_REJECT = (
+    '<?xml version="1.0"?><QDocRoot><authPassed><![CDATA[0]]></authPassed>'
+    "<username><![CDATA[]]></username></QDocRoot>"
+)
+
+
+def _fake_qts(monkeypatch, reply: str | None) -> list[float]:
+    """Make verify_qnap_password think it runs on QTS; return the timeouts used."""
+    monkeypatch.setenv("MOSAICWAVE_QNAP_CGI", "http://qts.invalid/cgi-bin/authLogin.cgi")
+    timeouts: list[float] = []
+
+    def fake_get(_query, timeout=2.0):
+        timeouts.append(timeout)
+        return reply
+
+    monkeypatch.setattr("mosaicwave.auth.providers._qnap_cgi_get", fake_get)
+    return timeouts
+
+
+def test_qnap_wrong_password_asks_once_with_long_timeout(monkeypatch) -> None:
+    from mosaicwave.auth.providers import _QNAP_LOGIN_TIMEOUT, verify_qnap_password
+
+    timeouts = _fake_qts(monkeypatch, _QTS_REJECT)
+    assert verify_qnap_password("nobody", "wrong") is None
+    assert timeouts == [_QNAP_LOGIN_TIMEOUT]
+
+
+def test_qnap_no_answer_is_unavailable(monkeypatch) -> None:
+    import pytest
+
+    from mosaicwave.auth.providers import AuthUnavailable, verify_qnap_password
+
+    _fake_qts(monkeypatch, None)
+    with pytest.raises(AuthUnavailable):
+        verify_qnap_password("nobody", "wrong")
+
+
+def test_qnap_odd_reply_is_unavailable_not_wrong_password(monkeypatch) -> None:
+    import pytest
+
+    from mosaicwave.auth.providers import AuthUnavailable, verify_qnap_password
+
+    _fake_qts(monkeypatch, "<html>busy</html>")
+    with pytest.raises(AuthUnavailable):
+        verify_qnap_password("nobody", "wrong")
+
+
 def test_qnap_setup_rejected(tmp_path: Path) -> None:
     settings = Settings(
         data_dir=tmp_path / "data",
