@@ -12,7 +12,7 @@
   "user_rejected": "Could not save the user: {{message}}",
   "credentials_required": "Enter a username and password.",
   "invalid_credentials": "Wrong username or password.",
-  "qnap_auth_unavailable": "QNAP sign-in is not available: {{message}}",
+  "qnap_auth_unavailable": "Can't reach the NAS sign-in service. Try again in a moment.",
   "invalid_role": "Role must be admin or member.",
   "local_users_unavailable": "Local users are not used on QNAP.",
   "user_not_found": "User not found.",

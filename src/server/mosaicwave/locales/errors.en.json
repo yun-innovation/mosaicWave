@@ -114,7 +114,7 @@
   "port_invalid": "The port must be a number from {{min}} to {{max}}.",
   "port_startup_locked": "The port was given at startup (MOSAICWAVE_PORT or --port), so it cannot be changed here.",
   "preview_not_found": "Preview not found.",
-  "qnap_auth_unavailable": "QNAP sign-in is not available: {{message}}",
+  "qnap_auth_unavailable": "Can't reach the NAS sign-in service. Try again in a moment.",
   "reads_zips_one": "Import reads {{count}} zip archive in place. You do not need to unzip. Oversized videos next to the zips are attached using their sidecars.",
   "reads_zips_other": "Import reads {{count}} zip archives in place. You do not need to unzip. Oversized videos next to the zips are attached using their sidecars.",
   "restore_not_staged": "No restore is waiting to be applied.",

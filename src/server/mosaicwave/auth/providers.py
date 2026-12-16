@@ -221,16 +221,38 @@ def _http_cgi_body(url: str, data: bytes | None, timeout: float) -> bytes | None
         return None
 
 
+# QTS delays every failed sign-in by a few seconds, so a password check needs a
+# longer timeout than the port probes; a short one reads the delay as "not reachable".
+_QNAP_LOGIN_TIMEOUT = 12.0
+
+# The CGI address that answered last time; tried first so a login does not re-probe ports.
+_good_cgi_base: str | None = None
+
+
+def _qnap_cgi_try_base(base: str, encoded: str, payload: bytes, timeout: float) -> str | None:
+    for body in (
+        _http_cgi_body(f"{base}?{encoded}", None, timeout),
+        _http_cgi_body(base, payload, timeout),
+    ):
+        if body:
+            return _strip_cgi_body(body)
+    return None
+
+
 def _qnap_cgi_http(query: dict[str, str], timeout: float) -> str | None:
+    global _good_cgi_base
     encoded = urllib.parse.urlencode(query)
     payload = encoded.encode("ascii")
+    if _good_cgi_base:
+        text = _qnap_cgi_try_base(_good_cgi_base, encoded, payload, timeout)
+        if text:
+            return text
+        _good_cgi_base = None
     for base in _qnap_cgi_bases():
-        for body in (
-            _http_cgi_body(f"{base}?{encoded}", None, timeout),
-            _http_cgi_body(base, payload, timeout),
-        ):
-            if body:
-                return _strip_cgi_body(body)
+        text = _qnap_cgi_try_base(base, encoded, payload, timeout)
+        if text:
+            _good_cgi_base = base
+            return text
     return None
 
 
@@ -300,6 +322,19 @@ def _parse_qnap_auth(xml_text: str) -> str | None:
     return username or None
 
 
+def _qnap_has_verdict(xml_text: str) -> bool:
+    """True when QTS gave a real pass/fail answer (not an empty or odd reply)."""
+    text = xml_text.strip().lstrip("\ufeff")
+    start = text.find("<")
+    if start > 0:
+        text = text[start:]
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return False
+    return _xml_text(root, "authPassed", "auth_passed") is not None
+
+
 def _qnap_pwd_variants(password: str) -> list[str]:
     encoded = base64.b64encode(password.encode("utf-8")).decode("ascii")
     if encoded == password:
@@ -311,16 +346,23 @@ def verify_qnap_password(username: str, password: str) -> str | None:
     """Ask QTS to check username/password. Returns the QNAP username on success."""
     if not _looks_like_qts() and not os.environ.get("MOSAICWAVE_QNAP_CGI"):
         raise AuthUnavailable("QNAP login is only available on QTS")
-    xml_text: str | None = None
+    answered = False
     for pwd in _qnap_pwd_variants(password):
         xml_text = _qnap_cgi_get(
-            {"user": username, "pwd": pwd, "service": "1", "serviceKey": "1"}
+            {"user": username, "pwd": pwd, "service": "1", "serviceKey": "1"},
+            _QNAP_LOGIN_TIMEOUT,
         )
         if not xml_text:
             raise AuthUnavailable("QNAP auth service is not reachable")
         subject = _parse_qnap_auth(xml_text)
         if subject:
             return subject
+        if _qnap_has_verdict(xml_text):
+            # QTS said no. Asking again only waits out its failed-sign-in delay twice.
+            return None
+        answered = True
+    if answered:
+        raise AuthUnavailable("QNAP auth service gave an unreadable reply")
     return None
 
 

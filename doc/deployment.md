@@ -304,7 +304,7 @@ Do **not** pipe `mosaicWave.log` into QuLog. Access logs would flood Event Log a
 
 `POST /api/v1/auth/login` with a QTS `NAS_SID` cookie (empty body) or with NAS username/password. The web UI tries the cookie first when `platform=qnap`.
 
-The server talks to QTS `authLogin.cgi` on **localhost** using the System web port and HTTPS (Force SSL / stunnel), then GET and POST, then falls back to running `authLogin.cgi` from `/home/httpd/cgi-bin` or `/usr/local/apache/cgi-bin` if Apache is not bound on 127.0.0.1. Override the CGI URL with env `MOSAICWAVE_QNAP_CGI` if needed. Passwords are sent base64-encoded the way QTS expects.
+The server talks to QTS `authLogin.cgi` on **localhost** using the System web port and HTTPS (Force SSL / stunnel), then GET and POST, then falls back to running `authLogin.cgi` from `/home/httpd/cgi-bin` or `/usr/local/apache/cgi-bin` if Apache is not bound on 127.0.0.1. Override the CGI URL with env `MOSAICWAVE_QNAP_CGI` if needed. Passwords are sent base64-encoded the way QTS expects. QTS holds back every failed sign-in for a few seconds, so the password check waits up to 12 s (port probes stay short). A reply of "not passed" is final: the server returns `401 invalid_credentials` at once and does not retry other hosts, a plain-text password or the direct CGI. The CGI address that answered is remembered for the next sign-in. `503 qnap_auth_unavailable` ("Can't reach the NAS sign-in service") is only for no answer or an unreadable one.
 
 ### HTTPS (document only)
 
