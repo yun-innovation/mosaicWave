@@ -1496,3 +1496,20 @@ main.app-main {
   pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
+.members-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+}
+
+.members-table th,
+.members-table td {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.members-table th {
+  color: var(--muted);
+  font-weight: 600;
+}

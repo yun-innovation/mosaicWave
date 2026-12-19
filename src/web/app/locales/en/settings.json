@@ -149,21 +149,12 @@
     "noRestartDebug": "API did not come back after Save folder. Run sudo sh scripts/start.sh.",
     "noRestart": "API did not come back after Save folder. It should restart on its own — wait and retry."
   },
-  "users": {
-    "qnap": "People sign in with their QNAP account. mosaicWave does not add NAS users here.",
-    "addMember": "Add member",
-    "noOthers": "No other users yet.",
-    "username": "Username",
-    "displayName": "Display name",
-    "password": "Password (8+)",
-    "create": "Create member"
-  },
   "thumbnails": {
     "label": "Thumbnails",
     "help": "Create small previews for photos that do not have one yet, for example after an import or a restore. Progress also shows in Activity."
   },
   "server": {
     "title": "Server",
-    "intro": "Options for the whole server: where the app and the library are stored, and who can sign in. Your own options (language, thumbnails, backing up your library) are in Settings."
+    "intro": "Options for the whole server: where the app and the library are stored. People who can sign in are on the Members page. Your own options (language, thumbnails, backing up your library) are in Settings."
   }
 }

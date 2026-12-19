@@ -26,6 +26,7 @@
     "settings": "Settings",
     "backup": "Backup",
     "server": "Server",
+    "members": "Members",
     "maintenance": "Maintenance"
   },
   "account": {
