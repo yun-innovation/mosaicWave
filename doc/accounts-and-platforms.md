@@ -50,6 +50,7 @@ That one decision is the source of every problem below. The `provider` column is
 8. **Same on both clients.** Web and the mobile apps use the one `/api/v1` sign-in; an account change must not need an app change beyond a clear message (the app already handles a restored or replaced server, [mobile.md](mobile.md#server-identity)).
 9. **Upgrade without loss.** An existing install's accounts migrate in a numbered schema step ([schema.md](schema.md#schema-versions)) with no change for a user who never moves platform.
 10. **Room for third-party sign-in.** The model must accept a login method of another kind (an OIDC issuer and an external id) without a second change to accounts; see [Third-party sign-in](#third-party-sign-in-designed-for-built-later). It is designed for now and built later.
+11. **Room for multi-factor sign-in.** An account can hold zero or more factors, and sign-in can ask for a further step before a session is issued, for browsers and apps alike; see [Multi-factor sign-in](#multi-factor-sign-in-designed-for-built-later). Designed for now, built later.
 
 ## Design directions (none chosen)
 
@@ -75,6 +76,26 @@ Likely shape: D first (cheap, safe), then A with the verified linking flow from 
 - How does an archive without a platform field (every archive made so far) get treated: assume the restoring server's platform with a warning?
 - Does a QNAP install allow a local method at all (for example a break-glass admin), given the "no passwords on a NAS" rule?
 - Can one person have more than one login method at the same time, and which one wins on a conflict?
+
+## Multi-factor sign-in: designed for, built later
+
+A second proof after the first method passes (an authenticator code, recovery codes, a passkey) is **in the scope of the design** and **not in the scope of the build**. It is not another login method: it is an extra step on top of one.
+
+What it asks of the model:
+
+- **Factors belong to the account.** An account holds zero or more factors (a TOTP secret, a set of recovery codes, later passkeys), stored apart from the login methods, so it works the same whichever method the person used first.
+- **Sign-in can take more than one step.** Today `POST /auth/login` issues a session in one call and both the web and the apps assume it. The contract needs room for "the first proof passed, a second is needed" before any session exists, for browsers and apps alike. Adding that later without room for it would change the sign-in contract for every client again.
+- **Lockout needs a plan.** Recovery codes, and what an admin does for someone who lost a factor, must be part of the design, and never a way round the factor.
+- **Guessing is limited.** Code attempts are rate limited per account.
+
+What would make it too big for this milestone: the second step in `/auth/login`, a verify endpoint, enrollment with a QR code, recovery codes, the web and app screens, rate limiting, strings in three languages, tests and the OpenAPI and Postman changes. That is a milestone of its own.
+
+Project-specific points:
+
+- **QNAP has its own two-step verification.** How the QTS password check (`verify_qnap_password`) behaves for a NAS user who has it on is **not confirmed**; it may fail unless the check handles a code. It needs a test on a real NAS.
+- **Third-party issuers do their own MFA.** A Google or Apple result already includes their check, so mosaicWave's own factor mainly matters for local accounts on a standalone server.
+
+Open: which factor first (TOTP, recovery codes or passkeys); whether admins must use one; how the QNAP verification interacts with the password check.
 
 ## Third-party sign-in: designed for, built later
 
