@@ -51,6 +51,7 @@ That one decision is the source of every problem below. The `provider` column is
 9. **Upgrade without loss.** An existing install's accounts migrate in a numbered schema step ([schema.md](schema.md#schema-versions)) with no change for a user who never moves platform.
 10. **Room for third-party sign-in.** The model must accept a login method of another kind (an OIDC issuer and an external id) without a second change to accounts; see [Third-party sign-in](#third-party-sign-in-designed-for-built-later). It is designed for now and built later.
 11. **Room for multi-factor sign-in.** An account can hold zero or more factors, and sign-in can ask for a further step before a session is issued, for browsers and apps alike; see [Multi-factor sign-in](#multi-factor-sign-in-designed-for-built-later). Designed for now, built later.
+12. **Checked against the whole feature list.** The model is not accepted until it has been walked through [Account features checked against the design](#account-features-checked-against-the-design) and every row has a place to go.
 
 ## Design directions (none chosen)
 
@@ -76,6 +77,31 @@ Likely shape: D first (cheap, safe), then A with the verified linking flow from 
 - How does an archive without a platform field (every archive made so far) get treated: assume the restoring server's platform with a warning?
 - Does a QNAP install allow a local method at all (for example a break-glass admin), given the "no passwords on a NAS" rule?
 - Can one person have more than one login method at the same time, and which one wins on a conflict?
+
+## Account features checked against the design
+
+The redesign is done once, so the whole account feature list is on the table before the model is accepted. Every row is **in the scope of the design** and **built later**, one at a time. The column on the right is what the model must hold so the feature can be added without another redesign.
+
+| Group | Feature | Today | The model must allow |
+| --- | --- | --- | --- |
+| Lifecycle | Disable or suspend an account and re-enable it; delete with a choice for the library (export first, keep, or erase); transfer a library to another account | A soft-delete flag (`deleted_at`); no UI, no rules for the library | A status on the account (active, disabled, deleted); a library that can be re-pointed to another account |
+| Passwords | Change own password; admin reset; force a change at first sign-in; rules beyond "8+" | Admin can only add a member | A password-state field on the local method (`must_change`, changed-at); a policy setting |
+| Recovery | "Forgot password" on a self-hosted server with no mail; admin recovery when no admin can sign in | None | A recovery path that does not rely on mail; recovery codes shared with MFA |
+| Onboarding | An invite link or code instead of the admin typing a password; whether self-registration exists | Admin types the password | An `invite` concept (account created in a pending state, claimed by the first login method) |
+| Contact | An optional verified email, for recovery or alerts, never an identity key | Not stored | An optional contact field with a verified flag, separate from login methods |
+| Roles and limits | Roles beyond admin and member (for example read-only, guest); a storage quota per person | Two roles; no quota | A role that is data, not two hard-coded names; a per-account limits record |
+| Sessions | An admin view of who is signed in; "sign out everywhere"; a notice for a new device | Users see only their own devices (`/me/sessions`) | Sessions that carry the login method and factor used |
+| Abuse | Rate limit and lockout for failed local sign-ins; an audit log of sign-ins and admin actions on accounts | QNAP has its own delay; local has none; no account audit log | A place to record attempts per account and per address; an event log |
+| Programmatic access | Personal access tokens or app passwords for scripts and tools | None | A credential kind that is not a person's login, revocable, scoped |
+| Sharing | Who may see what across accounts: share links (milestone 11, deferred), later family or groups; how a guest with no account is identified | Not in the model | A guest or link identity that is not a full account; a grant between accounts that does not give an admin access |
+| Privacy | "Delete my account and data" for the person | Per-user export exists; no account deletion | Deletion rules for the library and the account row (see Lifecycle) |
+| Admin rules | The "no admin bypass" rule: an admin manages accounts but cannot read another person's library; no impersonation | Rule is in [architecture.md](architecture.md) | Unchanged; every account action stays inside it |
+| Platform moves | Restore guard, conversion, verified linking, recovery | Written above | Account separate from login methods |
+| Sign-in methods | Third-party sign-in; multi-factor | Written below | Login methods table; factors table; multi-step sign-in |
+
+**Not server-side:** an app lock with Face ID or a fingerprint is a client feature and belongs in the mobile repo.
+
+Open: self-registration (ever, or invite only); what a guest is (an account with a role, or a separate identity); whether a quota is in this model or comes with sharing; where the audit log of account actions is stored (site database or a log file).
 
 ## Multi-factor sign-in: designed for, built later
 
