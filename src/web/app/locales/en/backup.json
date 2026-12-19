@@ -41,6 +41,9 @@
     "confirmYes": "Yes, unpack it",
     "needsMaintenance": "Restoring needs maintenance mode, so nobody changes the data meanwhile.",
     "turnOn": "Turn on maintenance mode",
+    "running": "A restore is running. Maintenance mode stays on until it ends.",
+    "starting": "Maintenance mode is starting. You can restore once the running job has finished.",
+    "openMaintenance": "Open Maintenance",
     "idle": "Restore a backup listed above (Restore…), or choose one on the server or on this device. It is unpacked and checked first; nothing is replaced until you apply it.",
     "siteId": {
       "title": "After restoring, this server…",

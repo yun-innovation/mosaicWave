@@ -4,6 +4,7 @@
   "state": {
     "off": "Maintenance mode is off.",
     "draining": "Waiting for the running job to finish. Everyone else is already locked out.",
+    "restoring": "A site restore is running. Maintenance mode stays on until it ends, and everyone else is locked out.",
     "on": "Maintenance mode is on. Only administrators can use the server."
   },
   "since": "Since {{time}}",
@@ -25,6 +26,7 @@
   "banner": {
     "on": "Maintenance mode is on. Only administrators can use mosaicWave.",
     "draining": "Maintenance mode is starting. Waiting for the running job to finish.",
+    "restoring": "Maintenance mode is on. A site restore is running.",
     "manage": "Manage"
   },
   "screen": {

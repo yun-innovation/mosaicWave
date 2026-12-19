@@ -59,6 +59,8 @@ export function BackupView({ importer, maintenance }: { importer: TakeoutImport;
   const { busy, finished, refreshJobs } = importer;
   const disabled = busy || working || waiting !== null;
   const maintenanceOn = maintenance.state === "on";
+  // The restore job itself makes the state `draining` (a job runs under the flag), though maintenance is on.
+  const restoreRunning = importer.job?.kind === "site_restore";
   const lastFinished = finished?.kind === "site_backup" || finished?.kind === "site_restore" ? finished.id : null;
 
   const loadList = useCallback(async (signal?: AbortSignal) => {
@@ -318,10 +320,22 @@ export function BackupView({ importer, maintenance }: { importer: TakeoutImport;
       )}
 
       <h3 className="section-title divided">{t("backup:restore.title")}</h3>
-      {!maintenanceOn && !waiting && (
+      {!maintenanceOn && !waiting && restoreRunning && (
+        <p className="detail import-progress">{t("backup:restore.running")}</p>
+      )}
+      {!maintenanceOn && !waiting && !restoreRunning && (
         <p className="detail">
-          {t("backup:restore.needsMaintenance")}{" "}
-          <a href={routeHash({ view: "maintenance", albumId: null })}>{t("backup:restore.turnOn")}</a>
+          {maintenance.state === "draining" ? (
+            <>
+              {t("backup:restore.starting")}{" "}
+              <a href={routeHash({ view: "maintenance", albumId: null })}>{t("backup:restore.openMaintenance")}</a>
+            </>
+          ) : (
+            <>
+              {t("backup:restore.needsMaintenance")}{" "}
+              <a href={routeHash({ view: "maintenance", albumId: null })}>{t("backup:restore.turnOn")}</a>
+            </>
+          )}
         </p>
       )}
       {waiting && (

@@ -248,7 +248,11 @@ export function AppShell({
         {locked && (
           <div className="maintenance-banner" role="status" aria-live="polite">
             <span>
-              {maintenance.state === "draining" ? t("maintenance:banner.draining") : t("maintenance:banner.on")}
+              {maintenance.state !== "draining"
+                ? t("maintenance:banner.on")
+                : waitingFor?.kind === "site_restore"
+                  ? t("maintenance:banner.restoring")
+                  : t("maintenance:banner.draining")}
             </span>
             {maintenance.state === "draining" && waitingFor && (
               <span className="maintenance-banner-reason">
