@@ -2,6 +2,8 @@
 
 **Phase 3 — done.** `job` / `job_event` in SQLite; Takeout import writes a job; `GET /api/v1/jobs`.
 
+Jobs are not a log of everything that happened: restores, id resets and the like are not jobs. A planned event log would cover them ([event-log.md](event-log.md)).
+
 Related: [takeout.md](takeout.md), [schema.md](schema.md), [architecture.md](architecture.md).
 
 ## Why
