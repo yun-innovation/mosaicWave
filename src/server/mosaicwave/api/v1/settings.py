@@ -127,7 +127,7 @@ def reset_site_id(
     """Make this a new server: a new ``server_id`` and a higher ``data_epoch``.
 
     For a database copied by hand (file copy, VM clone) that must not be taken for the original. Apps
-    that knew the old id see a different server and sign in again.
+    that knew the old id see a different server and sign in again: every sign-in ends, the caller's too.
     """
     server_id, data_epoch = identity.reset(session)
     return SiteIdOut(server_id=server_id, data_epoch=data_epoch)

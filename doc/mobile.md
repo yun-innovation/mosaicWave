@@ -132,8 +132,8 @@ All three are public values. They identify a library, they are **not** secrets a
 
   **Default: a new id.** Choosing wrongly that way costs an app one new sign-in and a resync. Choosing wrongly the other way, keeping the id on a copy, makes apps silently merge two libraries. The offline command needs the explicit flag (`--keep-site-id`) to keep the id.
 - **Every restore raises `data_epoch`**, whichever id choice was made. The existing `rev` shift ([backup.md](backup.md#per-user-backup-and-restore-any-signed-in-user-settings)) moves restored rows above what the live library had, so clients pull everything again; on a server with no live library there is nothing to shift against, so the epoch is what tells a client holding a newer replica to refetch. To confirm in the implementation PR with a test.
-- **Admin reset:** a **Make this a new server** action on the admin Server page (admin only, `POST /api/v1/site/id/reset`, proposed name) generates a new `server_id` and raises `data_epoch`. It is for a database that was copied by hand (file copy, VM clone) rather than restored.
-- **Sessions** are stored rows (`user_session`) plus a value signed with `session.key`. Another server restored from an archive has a different `session.key` (it is never archived), so app sessions stop working there and users sign in once more. That is correct and needs no code.
+- **Admin reset:** a **Make this a new server** action on the admin Server page (admin only, `POST /api/v1/site/id/reset`, proposed name) generates a new `server_id` and raises `data_epoch`, and ends every sign-in (all `user_session` rows are deleted, the admin's own included). It is for a database that was copied by hand (file copy, VM clone) rather than restored.
+- **Sessions** are stored rows (`user_session`) plus a value signed with `session.key`. `session.key` is never archived and a restore or an id reset does not change it, so the signed values stay good; the rows are what make them valid. **Every restore and every id reset therefore deletes all `user_session` rows** (web and app, `identity.reset` and `identity.restamp_staged`), and the next call with an old value gets `401`. Ending maintenance mode does not end sessions ([maintenance.md](maintenance.md)). An app that gets `401` should ask `/auth/status` before showing a plain sign-in, to tell its user whether the server was replaced or restored.
 
 ### Farms
 
@@ -143,7 +143,7 @@ True multi-process serving of one database is **not** planned: the database is S
 
 - A saved server is a `server_id` plus the addresses it has answered from; sessions and caches are keyed by `server_id` and the per-user library id (`me`).
 - A new address whose `/auth/status` returns a known `server_id` is added to that server and reuses its session.
-- The same address with a different `server_id`, or the same `server_id` with a changed `data_epoch`: tell the user the server was replaced or restored, drop that server's caches, and sign in again if the session no longer works.
+- The same address with a different `server_id`, or the same `server_id` with a changed `data_epoch`: tell the user the server was replaced or restored, drop that server's caches, and sign in again (the server ends every sign-in on a restore or an id reset, so the old session no longer works anyway).
 
 ### After a reset or replaced server
 

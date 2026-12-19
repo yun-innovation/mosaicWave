@@ -44,7 +44,9 @@ export function ServerIdSection() {
         setError(await readDetail(res));
         return;
       }
-      await load();
+      // Every sign-in ended, this one too, so the page cannot ask the server again: show what it answered.
+      const body = (await res.json()) as { server_id: string; data_epoch: number };
+      setIds((old) => (old ? { ...old, server_id: body.server_id, data_epoch: body.data_epoch } : old));
       setNotice(t("settings:serverId.done"));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("settings:serverId.failed"));

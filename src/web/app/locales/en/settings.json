@@ -101,8 +101,8 @@
     "instance": "This install: {{id}}",
     "resetHelp": "Use this only when the library data was copied by hand (a file copy or a cloned machine) and both copies will run. A restore from a backup asks for this itself.",
     "reset": "Make this a new server",
-    "confirm": "Give this server a new id? Apps that know it will treat it as a different server and ask their users to sign in again.",
-    "done": "This is now a new server. Apps will sign in again.",
+    "confirm": "Give this server a new id? Apps that know it will treat it as a different server and ask their users to sign in again. Everyone is signed out, you included.",
+    "done": "This is now a new server. Everyone, you included, is signed out; sign in again.",
     "failed": "Could not make this a new server."
   },
   "network": {

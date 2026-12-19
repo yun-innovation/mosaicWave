@@ -68,7 +68,7 @@
       "kept": "Your previous data is kept at:",
       "upgrade": "The backup was from an older mosaicWave; its databases were upgraded.",
       "thumbs": "The backup has no thumbnails; they are rebuilt when photos are first viewed.",
-      "users": "User accounts now come from the backup. If you cannot sign in, use the administrator account the backup was made with.",
+      "users": "Everyone, you included, is signed out and signs in again. User accounts now come from the backup, so use the administrator account the backup was made with.",
       "maintenance": "Maintenance mode is still on. Turn it off when you have checked the result.",
       "dismiss": "Dismiss"
     },
