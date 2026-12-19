@@ -36,6 +36,11 @@ def _dispose(client: TestClient) -> None:
     client.app.state.engine.dispose()
 
 
+def _maintenance_on(client: TestClient) -> None:
+    res = client.put("/api/v1/maintenance", json={"enabled": True, "reason": "new server id"})
+    assert res.status_code == 200, res.text
+
+
 def _stored(settings: Settings) -> tuple[str | None, int]:
     con = sqlite3.connect(settings.database_path)
     try:
@@ -173,6 +178,7 @@ def test_epoch_goes_above_the_live_servers_epoch(tmp_path: Path) -> None:
     settings = _settings(tmp_path)
     client = authed_client(settings)
     archive = backup_site(settings, tmp_path / "out").path
+    _maintenance_on(client)
     client.post("/api/v1/site/id/reset")  # the live server moves on: epoch 2
     setup_admin(client)  # a reset ends every sign-in, this one too
     client.post("/api/v1/site/id/reset")  # epoch 3
@@ -250,6 +256,7 @@ def test_admin_can_make_this_a_new_server(tmp_path: Path) -> None:
     settings = _settings(tmp_path)
     client = authed_client(settings)
     before = _status(client)
+    _maintenance_on(client)
     res = client.post("/api/v1/site/id/reset")
     assert res.status_code == 200, res.text
     body = res.json()
@@ -273,12 +280,19 @@ def test_reset_ends_every_sign_in_but_a_new_one_works(tmp_path: Path) -> None:
     bearer = {"Authorization": f"Bearer {token}"}
     assert admin.get("/api/v1/me", headers=bearer).status_code == 200
 
+    _maintenance_on(admin)
     assert admin.post("/api/v1/site/id/reset").status_code == 200
 
-    assert admin.get("/api/v1/me").status_code == 401  # the browser session
-    assert TestClient(admin.app).get("/api/v1/me", headers=bearer).status_code == 401  # the app token
-    setup_admin(admin)
+    # Maintenance mode is on, so a caller with no valid sign-in is refused as "not an admin" (503) first;
+    # once maintenance ends the same calls get 401.
+    assert admin.get("/api/v1/me").status_code == 503  # the browser session
+    assert TestClient(admin.app).get("/api/v1/me", headers=bearer).status_code == 503  # the app token
+    off = admin.put("/api/v1/maintenance", json={"enabled": False})
+    assert off.status_code == 401  # the admin is signed out too
+    setup_admin(admin)  # an admin can sign in during maintenance
+    assert admin.put("/api/v1/maintenance", json={"enabled": False}).status_code == 200
     assert admin.get("/api/v1/me").status_code == 200
+    assert TestClient(admin.app).get("/api/v1/me", headers=bearer).status_code == 401  # the old app token
 
 
 def _sign_in_count(settings: Settings) -> int:
@@ -304,6 +318,17 @@ def test_restore_ends_every_sign_in(tmp_path: Path, keep_id: bool) -> None:
     assert again.get("/api/v1/me").status_code == 401
     setup_admin(again)
     assert again.get("/api/v1/me").status_code == 200
+
+
+def test_reset_needs_maintenance_mode(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    client = authed_client(settings)
+    before = _status(client)
+    res = client.post("/api/v1/site/id/reset")
+    assert res.status_code == 409, res.text
+    assert res.json()["code"] == "maintenance_required"
+    assert _status(client)["server_id"] == before["server_id"]
+    assert client.get("/api/v1/me").status_code == 200  # nothing was signed out
 
 
 def test_reset_needs_an_admin(tmp_path: Path) -> None:

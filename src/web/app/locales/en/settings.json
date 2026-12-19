@@ -103,7 +103,9 @@
     "reset": "Make this a new server",
     "confirm": "Give this server a new id? Apps that know it will treat it as a different server and ask their users to sign in again. Everyone is signed out, you included.",
     "done": "This is now a new server. Everyone, you included, is signed out; sign in again.",
-    "failed": "Could not make this a new server."
+    "failed": "Could not make this a new server.",
+    "needsMaintenance": "Making this a new server signs everyone out, so it needs maintenance mode.",
+    "needsMaintenanceDraining": "Maintenance mode is waiting for the running job to finish. Making this a new server needs it to be on."
   },
   "network": {
     "title": "Network",

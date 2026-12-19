@@ -559,7 +559,7 @@ export function ServerView({ platform, maintenance }: Props) {
         </div>
       )}
       <NetworkSection maintenance={maintenance} waitForRestart={waitForApiAfterRestart} />
-      <ServerIdSection />
+      <ServerIdSection maintenance={maintenance} />
       {pickerKind && (
         <FolderPicker
           startPath={
