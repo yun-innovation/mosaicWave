@@ -49,6 +49,7 @@ That one decision is the source of every problem below. The `provider` column is
 7. **No passwords stored for a QNAP account** unless the owner chooses to convert it; the rule in [architecture.md](architecture.md) stays for a QNAP install.
 8. **Same on both clients.** Web and the mobile apps use the one `/api/v1` sign-in; an account change must not need an app change beyond a clear message (the app already handles a restored or replaced server, [mobile.md](mobile.md#server-identity)).
 9. **Upgrade without loss.** An existing install's accounts migrate in a numbered schema step ([schema.md](schema.md#schema-versions)) with no change for a user who never moves platform.
+10. **Room for third-party sign-in.** The model must accept a login method of another kind (an OIDC issuer and an external id) without a second change to accounts; see [Third-party sign-in](#third-party-sign-in-designed-for-built-later). It is designed for now and built later.
 
 ## Design directions (none chosen)
 
@@ -75,6 +76,17 @@ Likely shape: D first (cheap, safe), then A with the verified linking flow from 
 - Does a QNAP install allow a local method at all (for example a break-glass admin), given the "no passwords on a NAS" rule?
 - Can one person have more than one login method at the same time, and which one wins on a conflict?
 
-## Out of scope
+## Third-party sign-in: designed for, built later
 
-Third-party sign-in (Google, Apple and similar). "Provider" here only means which system checks the password.
+Sign in with an outside identity service (Google, Apple, Microsoft or a company OIDC issuer) is **in the scope of the design** and **not in the scope of the build**. The new account model must leave room for it, so adding it later is one more login method kind and not another redesign of accounts.
+
+What it asks of the model:
+
+- **Many methods per account.** A person may hold a password and a Google login on one account. A method row carries its `kind`, the issuer, and the external id (the OIDC `sub`, never the email, which can change and is not always verified).
+- **Linking is the dangerous step.** Linking by email address is a known takeover path (whoever controls the address, or an issuer that does not verify it, takes the account). Linking must be explicit: the person proves an existing method first, or an admin approves. This is the same verification step as in "Identity verification" above.
+- **The admin turns issuers on.** Client id and secret per issuer live in site settings, never in git, docs or an archive; all off by default. A host with no internet or no trusted HTTPS address simply does not offer them (the issuer redirects back to the server, so it needs a reachable HTTPS address; it fits a hosted server better than a LAN-only NAS).
+- **Apps use the system browser.** The app opens the system browser for the issuer, receives the result, and exchanges it for the usual bearer session. The server still does not learn the client type and `/api/v1` keeps one sign-in model; the change to the contract is additive.
+- **Platform moves get easier.** An OIDC login behaves the same on QNAP, Windows and Linux, so it survives a cross-platform restore once the host address and the issuer's redirect setting are updated.
+- **Naming.** In the code "provider" means which system checks the password. In the new design use *login method kind* for that, and keep "provider" for an OIDC issuer.
+
+Open: which issuers; whether linking by a verified email is ever allowed (default no); whether a QNAP install offers it at all.
