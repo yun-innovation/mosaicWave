@@ -1,41 +1,80 @@
 # Accounts across platforms (milestone 15, planned)
 
-**Status: understood, not fixed.** This page records what is wrong with how accounts relate to the platform, found while reviewing the Members page (2026-12-20). No code changes are decided; the milestone in [roadmap.md](roadmap.md) is for a later upgrade. Related: [architecture.md § Auth](architecture.md), [backup.md](backup.md), [mobile.md § Server identity](mobile.md#server-identity).
+**Status: the problem is understood; the new design is not chosen.** Found on 2026-12-20 while reviewing the Members page. This page is the input for a redesign: what the current design is, what is good and bad about it, and what the new one must do. Related: [architecture.md § Auth](architecture.md), [backup.md](backup.md), [mobile.md § Server identity](mobile.md#server-identity), [roadmap.md](roadmap.md).
 
-## How accounts work today
+## The critical point
 
-- A `user` row is identified by `provider` plus `provider_subject` (the username), not by username alone. Providers: `local` (standalone: Windows, Linux, macOS) and `qnap` (QPKG on QTS). `auth/providers.py`.
-- **Which provider checks a password is decided by the server's platform setting, not by the account.** Standalone login looks only for `local` accounts and checks `local_credential`. QNAP login asks QTS, then finds or creates a `qnap` account.
-- A QNAP account has **no password stored** in mosaicWave; a local account has a hash in `local_credential`.
-- A user's library is `accounts/{user_id}/library.db`, tied to the `user.id`.
-- The first account created is an admin only when the user table is empty (`get_or_create_user`). First-run setup (`needs_setup`) is offered only on standalone with an empty user table (`user_count == 0`).
-- The provider prefix exists so a local `alice` and a QNAP `alice` are two accounts: otherwise, after a cross-platform restore, a different person's QNAP login `alice` would inherit the restored local `alice`'s private library. It is a defensive choice and the only real use of the field. Nothing in the web UI shows it; the Members table once had a "Sign-in" column for it and dropped it.
+**The `provider` column is part of who the account is.** An account is `(provider, provider_subject)`, for example `(qnap, alice)` or `(local, alice)`, and the user's library hangs off that account's `user.id` (`accounts/{user_id}/library.db`). So **how a person proves who they are (the login method) and who they are (the account that owns the photos) are one thing.** Change the login method (move from QNAP to Windows, or the other way) and the person becomes a different account, or no account at all. The photos do not move with them, because the photos belong to the account, and the account is defined by the method.
 
-## The problems
+That one decision is the source of every problem below. The `provider` column is not itself wrong; it is where a design shortcut shows.
 
-1. **A restore does not check the platform.** `backup.py`, `restore.py` and the schema code never mention it, and an archive does not record where it was made. An archive from the other platform restores without a warning.
-2. **QNAP archive onto a standalone server locks everyone out.** The restored accounts are `qnap` and have no `local_credential`, so standalone login finds nobody. Setup is not offered because the user table is not empty. No sign-in screen and no setup screen; the way out is the offline restore or a wipe.
-3. **Standalone archive onto a QNAP leaves no admin.** QNAP login makes (or finds) a `qnap` account; the first is an admin only on an empty table, and the restored table is not empty, so every QNAP user becomes a member. Nobody can open the admin pages or turn off maintenance mode if it was on. The restored local accounts and their libraries stay in the data folder, unreachable.
-4. **The username is the identity.** On a QNAP, renaming a NAS user creates a new account with an empty library on the next sign-in; the old account stays. Two NAS machines with different user lists have the same effect.
-5. **Username rules differ.** Local names are normalised; QNAP names are used as typed.
-6. **Moving between platforms is a normal thing to want** (for example leaving a QNAP for a Windows or Linux host) and must not cost anyone their library. Today it does, because there is no migration path.
+## How it works today
 
-## Directions considered (none chosen)
+- `user`: `id`, `provider` (`local` or `qnap`), `provider_subject` (the username), `role`, `display_name`, locale and time zone. `local_credential`: `user_id`, `password_hash` (local accounts only). `auth/providers.py`.
+- **The server's platform setting, not the account, decides who checks a password.** Standalone login looks only at `local` accounts and `local_credential`. QNAP login asks QTS and then finds or creates the `qnap` account for the answer.
+- A QNAP account stores **no password** in mosaicWave ([architecture.md](architecture.md): "no mosaicWave password table on this profile").
+- The first account created is an admin only if the user table is empty. First-run setup is offered only on standalone with an empty user table.
+- A restore replaces the site database, user table included. Every restore ends every sign-in ([backup.md](backup.md)).
 
-- **Restore guard (small).** Record the platform in every archive (and in the database). A restore from the other platform asks the admin to confirm, or is refused, in the online and the offline restore. Prevents problems 2 and 3 from happening silently.
-- **Conversion on restore.** QNAP to standalone: convert `qnap` accounts to `local` with the same `user_id` so every library stays attached, then the admin sets passwords (needs a **Set password** action on the Members page, which does not exist) or the server prints one-time passwords once. Standalone to QNAP: mark each local account to be claimed by the NAS user of the same name on that person's first sign-in, approved by the admin at restore time so a stranger cannot take an account later.
-- **Admin recovery.** If no admin can sign in after a restore: a command on the server machine that sets an admin's password (or makes a named QNAP user an admin), or the setup screen offered again until an admin has a password.
-- **Stable ids (larger).** Use a stable QNAP identifier instead of the username so a rename keeps the account; needs a QNAP API check and a schema step.
-- **Rename and merge.** Let an admin map a renamed or new QNAP user onto an existing account; also the cross-platform path.
-- **Keep or drop `provider`.** Keep it in the schema (the takeover protection above); dropping it would need a schema step and a data rewrite and removes the only protection. The decision belongs to this milestone.
+## Pro and con of the current design
+
+| | Pro | Con |
+| --- | --- | --- |
+| Simplicity | One table, one unique key `(provider, subject)`, no join. The code is short and easy to read. | The key mixes identity and login method, so neither can change without the other. |
+| QNAP | No mosaicWave passwords on a NAS, as the architecture requires; a person uses their NAS password; a NAS user who is deleted or disabled can no longer sign in; first sign-in creates the account with no admin work. | The account is only the username text. A renamed NAS user is a new account with an empty library; two NAS machines with different user lists look like different people. |
+| Separation | A local `alice` and a QNAP `alice` cannot be the same account, so a stranger's QNAP login cannot inherit a restored local library. | The protection exists only because a restore has no platform check; it turns the risk into a lockout, which is safer but does not help anyone. |
+| Single platform | Works well for an install that never changes platform, which is every install until someone moves. | There is no path for the day someone does: no migration, no warning, no admin recovery. |
+| Restore | A restore is an exact swap of the site database; nothing to merge. | The restore brings accounts the new platform cannot authenticate, and says nothing about it. |
+| Verification | The platform's own check (QTS, or the local hash) is the only proof, so there is nothing extra to get wrong. | There is no way to say "this new login is the same person as that old account", so identity cannot be carried over, claimed or recovered. |
+| Admin | The first-account rule gives a new install an admin automatically. | After a restore the table is not empty, so that rule silently fails: no setup screen on standalone, no admin on QNAP. |
+
+## What goes wrong, in order of how bad it is
+
+1. **QNAP archive onto a standalone server: nobody can sign in.** The restored accounts are `qnap` with no stored password; standalone login only sees `local`; setup is not offered because the table is not empty. The way out is the offline restore or a wipe.
+2. **Standalone archive onto a QNAP: nobody is an admin.** QNAP login creates a `qnap` account, an admin only on an empty table, so every NAS user becomes a member. Nobody can open the admin pages or turn off maintenance mode. The restored local accounts and their libraries stay in the data folder, unreachable.
+3. **A restore does not know the platform.** The archive does not record where it was made and `backup.py`, `restore.py` and the schema steps never check. The admin gets no warning before the damage.
+4. **A renamed or different QNAP user gets a new empty library.** The username is the identity, and it is not stable.
+5. **No way to prove "same person".** Nothing links an old account to a new login, so migration, claiming an account and recovery cannot be built on this model without a new concept.
+6. **Local and QNAP usernames follow different rules** (local names are normalised, QNAP names are used as typed), so a mapping by name alone is not reliable.
+7. **A cosmetic one:** the field shows in no UI, so nobody learns it exists until it bites. The Members table had a "Sign-in" column for it and dropped it.
+
+## What the new design must do
+
+1. **Separate the person from the login method.** A stable account (user id, name, role, owns the library) and one or more *login methods* attached to it. Photos belong to the account, never to a method.
+2. **Survive a restore on any platform.** Every account arrives intact with its library. Methods the new platform cannot use are kept but marked unusable; the admin is told which accounts cannot sign in yet.
+3. **Always leave a way in.** After any restore at least one admin can sign in, or there is a documented recovery on the server machine. No state where nobody can reach the admin pages.
+4. **Make identity changes an explicit, verified step.** Linking a new login to an existing account (a QNAP user to a restored local account, or the reverse, or a renamed user) needs an admin decision or proof, and is never a side effect of signing in with a matching name.
+5. **Keep the takeover protection.** A stranger must not get a library by choosing the same username. Whatever replaces the provider prefix must be at least as strict.
+6. **Record the platform.** Every archive and database knows where it was made, so a restore can warn, convert or refuse before anything is replaced.
+7. **No passwords stored for a QNAP account** unless the owner chooses to convert it; the rule in [architecture.md](architecture.md) stays for a QNAP install.
+8. **Same on both clients.** Web and the mobile apps use the one `/api/v1` sign-in; an account change must not need an app change beyond a clear message (the app already handles a restored or replaced server, [mobile.md](mobile.md#server-identity)).
+9. **Upgrade without loss.** An existing install's accounts migrate in a numbered schema step ([schema.md](schema.md#schema-versions)) with no change for a user who never moves platform.
+
+## Design directions (none chosen)
+
+- **A. Account plus login methods.** Keep `user` as the account; move `provider`, `provider_subject` and the credential into a `login_method` table (`user_id`, `kind`, `subject`, optional hash, `usable_here`). A user can have a `local` and a `qnap` method at once. Restore keeps accounts and methods; a method of the wrong kind for the platform is unusable until the admin acts. Cleanest answer to points 1 to 4; needs a schema step and a changed login path.
+- **B. Conversion at restore.** Keep today's table, and on a cross-platform restore ask the admin to convert accounts: QNAP to local (same `user_id`, new passwords set by the admin or shown once) or local to QNAP (each account claimed by the NAS user of the same name on that person's first sign-in, approved at restore time). Smaller than A but leaves the identity model as it is and has to be repeated each time.
+- **C. Stable external id.** Identify a QNAP user by an id QTS keeps (instead of the name) so a rename keeps the account. Needs a check that QTS exposes one reliably (unconfirmed). Fixes problem 4 only; works with A or B.
+- **D. Restore guard and recovery only (minimum).** Record the platform in every archive; warn or refuse on a cross-platform restore; add an admin recovery command. Prevents the lockout but does not enable the move.
+- **Keep or drop `provider`:** A makes the question moot (the kind moves into `login_method`). Under B, D or C it stays as it is.
+
+Likely shape: D first (cheap, safe), then A with the verified linking flow from point 4. This is a recommendation, not a decision.
+
+## Identity verification, to settle in the design
+
+- How is a new login proven to belong to an existing account: an admin links it, the person confirms with the old method while it still works, a one-time code on the server machine, or something else?
+- Is a claim by matching name ever allowed, and only when the admin approved it during the restore?
+- What does an admin do when no admin can sign in (a command on the server machine, a recovery code, or the setup screen again)?
+- What does the app show, and does it need a new `code` in `/auth/status` or the login error?
 
 ## Open questions
 
-- Both directions or only QNAP to standalone?
+- Both directions of a move, or QNAP to standalone first?
 - Converted users: admin sets each password, or one-time passwords shown once?
-- Recovery with no admin: a command on the server, or the setup screen again?
-- Does the archive format get a version or platform field, and how is an older archive without one treated (assume the restoring server's platform, with a warning)?
+- How does an archive without a platform field (every archive made so far) get treated: assume the restoring server's platform with a warning?
+- Does a QNAP install allow a local method at all (for example a break-glass admin), given the "no passwords on a NAS" rule?
+- Can one person have more than one login method at the same time, and which one wins on a conflict?
 
 ## Out of scope
 
-Third-party sign-in (Google, Apple and similar) is not part of this; "provider" here only means which system checks the password.
+Third-party sign-in (Google, Apple and similar). "Provider" here only means which system checks the password.
