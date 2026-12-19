@@ -395,7 +395,7 @@ export function BackupView({ importer, maintenance }: { importer: TakeoutImport;
           </div>
         </div>
       )}
-      {!restore?.pending && !waiting && (
+      {!restore?.pending && !waiting && maintenanceOn && (
         <>
           <p className="detail">{t("backup:restore.idle")}</p>
           <RestoreIdChoice keep={keepSiteId} onChange={setKeepSiteId} disabled={disabled} />
