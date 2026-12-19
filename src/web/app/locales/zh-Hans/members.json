@@ -8,16 +8,11 @@
     "username": "用户名",
     "displayName": "显示名称",
     "role": "角色",
-    "source": "登录方式",
     "you": "（你）"
   },
   "role": {
     "admin": "管理员",
     "member": "成员"
-  },
-  "provider": {
-    "local": "mosaicWave",
-    "qnap": "QNAP"
   },
   "add": {
     "title": "添加成员",

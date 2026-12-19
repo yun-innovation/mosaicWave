@@ -79,7 +79,6 @@ export function MembersView({ me, platform }: Props) {
               <th scope="col">{t("members:table.username")}</th>
               <th scope="col">{t("members:table.displayName")}</th>
               <th scope="col">{t("members:table.role")}</th>
-              <th scope="col">{t("members:table.source")}</th>
             </tr>
           </thead>
           <tbody>
@@ -91,7 +90,6 @@ export function MembersView({ me, platform }: Props) {
                 </td>
                 <td>{u.display_name}</td>
                 <td>{t(`members:role.${u.role}`, { defaultValue: u.role })}</td>
-                <td>{t(`members:provider.${u.provider}`, { defaultValue: u.provider })}</td>
               </tr>
             ))}
           </tbody>

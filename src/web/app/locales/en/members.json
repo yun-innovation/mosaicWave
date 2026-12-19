@@ -8,16 +8,11 @@
     "username": "Username",
     "displayName": "Display name",
     "role": "Role",
-    "source": "Sign-in",
     "you": "(you)"
   },
   "role": {
     "admin": "Administrator",
     "member": "Member"
-  },
-  "provider": {
-    "local": "mosaicWave",
-    "qnap": "QNAP"
   },
   "add": {
     "title": "Add member",
