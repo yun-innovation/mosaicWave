@@ -144,12 +144,14 @@ export function NetworkSection({ maintenance, waitForRestart }: Props) {
           )}
           {net.startup_locked && <p className="detail">{t("settings:network.startupLocked")}</p>}
           {net.port_startup_locked && <p className="detail">{t("settings:network.portStartupLocked")}</p>}
-          {!(net.startup_locked && net.port_startup_locked) && needsMaintenance && !busy && (
+          {!(net.startup_locked && net.port_startup_locked) && needsMaintenance && (
             <p className="detail">
               {t("settings:network.needsMaintenance")}{" "}
               <a href={routeHash({ view: "maintenance", albumId: null })}>{t("settings:move.openMaintenance")}</a>
             </p>
           )}
+          {!needsMaintenance && (
+          <>
           <div role="radiogroup" aria-label="127.0.0.1">
             <label className="radio-row">
               <input type="radio" name="bind_loopback" checked disabled readOnly /> {t("settings:network.loopbackFixed")}
@@ -210,6 +212,8 @@ export function NetworkSection({ maintenance, waitForRestart }: Props) {
               {t("settings:network.save")}
             </button>
           </div>
+          </>
+          )}
         </>
       )}
     </div>

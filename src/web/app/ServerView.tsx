@@ -278,6 +278,8 @@ export function ServerView({ platform, maintenance }: Props) {
   const storageLocked = host?.env_override === true;
   // Moving copies the whole library, so it only runs while maintenance mode is on (milestone 13).
   const moveLocked = storageLocked || maintenance.state !== "on";
+  // The form shows only while maintenance is on; a locked data folder keeps it, disabled, with its reason.
+  const showMoveForm = storageLocked || maintenance.state === "on";
   return (
     <section className="card settings titled-sections">
       <div className="gallery-head">
@@ -320,12 +322,14 @@ export function ServerView({ platform, maintenance }: Props) {
           </div>
           <h3 className="section-title divided">{t("settings:move.label")}</h3>
           <p className="detail">{t("settings:move.help")}</p>
-          {!storageLocked && !busy && maintenance.state !== "on" && (
+          {!showMoveForm && (
             <p className="detail">
               {maintenance.state === "draining" ? t("settings:move.needsMaintenanceDraining") : t("settings:move.needsMaintenance")}{" "}
               <a href={routeHash({ view: "maintenance", albumId: null })}>{t("settings:move.openMaintenance")}</a>
             </p>
           )}
+          {showMoveForm && (
+          <>
           <div className="dest-tabs" role="tablist" aria-label={t("settings:move.label")}>
             <button
               type="button"
@@ -556,6 +560,8 @@ export function ServerView({ platform, maintenance }: Props) {
               {t("settings:move.useAppFolder")}
             </button>
           </div>
+          </>
+          )}
         </div>
       )}
       <NetworkSection maintenance={maintenance} waitForRestart={waitForApiAfterRestart} />
