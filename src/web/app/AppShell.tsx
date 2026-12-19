@@ -45,6 +45,13 @@ const ICONS: Record<View | "upload" | "menu", ReactNode> = {
       <path d="M7 7.5h.01M7 16.5h.01" />
     </>
   ),
+  members: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3A6.5 6.5 0 0 1 21.5 20" />
+    </>
+  ),
   backup: (
     <>
       <ellipse cx="12" cy="6" rx="8" ry="3" />
@@ -86,7 +93,7 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 const NAV_MAIN: View[] = ["photos", "albums", "import", "activity", "settings"];
 
 /** Views only an admin sees: the lower part of the sidebar, below a separator. */
-const NAV_ADMIN: View[] = ["server", "backup", "maintenance"];
+const NAV_ADMIN: View[] = ["server", "members", "backup", "maintenance"];
 
 /** While maintenance is on an admin gets only these (Server is here because Move library needs maintenance mode) (see `maintenanceRoute` in page.tsx). */
 export const MAINTENANCE_VIEWS: View[] = ["backup", "maintenance", "activity", "server"];

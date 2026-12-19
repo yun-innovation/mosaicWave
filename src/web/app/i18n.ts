@@ -9,6 +9,7 @@ import enGallery from "./locales/en/gallery.json";
 import enImport from "./locales/en/import.json";
 import enJobbar from "./locales/en/jobbar.json";
 import enMaintenance from "./locales/en/maintenance.json";
+import enMembers from "./locales/en/members.json";
 import enSettings from "./locales/en/settings.json";
 import hansAuth from "./locales/zh-Hans/auth.json";
 import hansBackup from "./locales/zh-Hans/backup.json";
@@ -18,6 +19,7 @@ import hansGallery from "./locales/zh-Hans/gallery.json";
 import hansImport from "./locales/zh-Hans/import.json";
 import hansJobbar from "./locales/zh-Hans/jobbar.json";
 import hansMaintenance from "./locales/zh-Hans/maintenance.json";
+import hansMembers from "./locales/zh-Hans/members.json";
 import hansSettings from "./locales/zh-Hans/settings.json";
 import hantAuth from "./locales/zh-Hant/auth.json";
 import hantBackup from "./locales/zh-Hant/backup.json";
@@ -27,6 +29,7 @@ import hantGallery from "./locales/zh-Hant/gallery.json";
 import hantImport from "./locales/zh-Hant/import.json";
 import hantJobbar from "./locales/zh-Hant/jobbar.json";
 import hantMaintenance from "./locales/zh-Hant/maintenance.json";
+import hantMembers from "./locales/zh-Hant/members.json";
 import hantSettings from "./locales/zh-Hant/settings.json";
 
 export const LOCALES = ["en", "zh-Hant", "zh-Hans"] as const;
@@ -50,6 +53,7 @@ export const resources = {
     import: enImport,
     jobbar: enJobbar,
     maintenance: enMaintenance,
+    members: enMembers,
     settings: enSettings,
     errors: enErrors,
   },
@@ -61,6 +65,7 @@ export const resources = {
     import: hantImport,
     jobbar: hantJobbar,
     maintenance: hantMaintenance,
+    members: hantMembers,
     settings: hantSettings,
     errors: hantErrors,
   },
@@ -72,6 +77,7 @@ export const resources = {
     import: hansImport,
     jobbar: hansJobbar,
     maintenance: hansMaintenance,
+    members: hansMembers,
     settings: hansSettings,
     errors: hansErrors,
   },

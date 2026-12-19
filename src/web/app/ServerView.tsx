@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { apiFetch, AppUser, HostSettings, Me, readDetail } from "./api";
+import { apiFetch, HostSettings, readDetail } from "./api";
 import { FolderPicker } from "./FolderPicker";
 import { routeHash } from "./hashRoute";
 import { NetworkSection } from "./NetworkSection";
@@ -135,7 +135,6 @@ async function followJob(id: string | null): Promise<ImportJob> {
 }
 
 type Props = {
-  me: Me;
   platform: string;
   maintenance: MaintenanceStatus;
 };
@@ -145,9 +144,8 @@ type Props = {
  * where the library is stored (and moving it), and the people who can sign in. Personal options
  * (language, thumbnails, your own library backup) are on the Settings page, the same for everyone.
  */
-export function ServerView({ me, platform, maintenance }: Props) {
+export function ServerView({ platform, maintenance }: Props) {
   const { t } = useTranslation(["settings", "common"]);
-  const [users, setUsers] = useState<AppUser[] | null>(null);
   const [host, setHost] = useState<HostSettings | null>(null);
   const [dataDirDraft, setDataDirDraft] = useState("");
   const [smbHostDraft, setSmbHostDraft] = useState("");
@@ -161,9 +159,6 @@ export function ServerView({ me, platform, maintenance }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [newUser, setNewUser] = useState({ username: "", password: "", display_name: "" });
-  const [memberFieldsLocked, setMemberFieldsLocked] = useState(true);
-
   const applyHost = useCallback((next: HostSettings) => {
     setHost(next);
     const nas = hostLooksNas(next);
@@ -187,16 +182,7 @@ export function ServerView({ me, platform, maintenance }: Props) {
         const detail = await readDetail(hostRes);
         setError(hostRes.status === 401 ? i18n.t("settings:signInAgain", { detail }) : detail);
       }
-      const userRes = await apiFetch("/api/v1/users");
-      if (!userRes.ok) {
-        const detail = await readDetail(userRes);
-        setError((prev) => prev || detail);
-        setUsers([]);
-        return;
-      }
-      setUsers((await userRes.json()) as AppUser[]);
     } catch (err: unknown) {
-      setUsers((prev) => prev ?? []);
       setError(err instanceof Error ? err.message : i18n.t("settings:loadFailed"));
     }
   }, [applyHost]);
@@ -204,27 +190,6 @@ export function ServerView({ me, platform, maintenance }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
-
-  async function createUser(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await apiFetch("/api/v1/users", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...newUser, role: "member" }),
-      });
-      if (!res.ok) {
-        setError(await readDetail(res));
-        return;
-      }
-      setNewUser({ username: "", password: "", display_name: "" });
-      await load();
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function saveDataDir() {
     if (!host) return;
@@ -595,73 +560,6 @@ export function ServerView({ me, platform, maintenance }: Props) {
       )}
       <NetworkSection maintenance={maintenance} waitForRestart={waitForApiAfterRestart} />
       <ServerIdSection />
-      {platform === "qnap" ? (
-        <p className="detail">{t("settings:users.qnap")}</p>
-      ) : (
-        <>
-          <form aria-hidden="true" autoComplete="on" className="autofill-decoy">
-            <input type="text" name="username" autoComplete="username" tabIndex={-1} />
-            <input type="password" name="password" autoComplete="current-password" tabIndex={-1} />
-          </form>
-          <form className="import" autoComplete="off" onSubmit={createUser}>
-            <label htmlFor="add_username" className="section-title divided">
-              {t("settings:users.addMember")}
-            </label>
-            {users && users.length > 0 && (
-              <p className="detail">
-                {users
-                  .filter((u) => u.id !== me.id)
-                  .map((u) => u.username)
-                  .join(", ") || t("settings:users.noOthers")}
-              </p>
-            )}
-            <input
-              id="add_username"
-              name="add_username"
-              placeholder={t("settings:users.username")}
-              value={newUser.username}
-              onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
-              autoComplete="off"
-              data-1p-ignore
-              data-lpignore="true"
-              readOnly={memberFieldsLocked}
-              onFocus={() => setMemberFieldsLocked(false)}
-              required
-            />
-            <input
-              id="add_display_name"
-              name="add_display_name"
-              placeholder={t("settings:users.displayName")}
-              value={newUser.display_name}
-              onChange={(e) => setNewUser({ ...newUser, display_name: e.target.value })}
-              autoComplete="off"
-              data-1p-ignore
-              data-lpignore="true"
-              readOnly={memberFieldsLocked}
-              onFocus={() => setMemberFieldsLocked(false)}
-            />
-            <PasswordInput
-              id="add_password"
-              name="add_password"
-              placeholder={t("settings:users.password")}
-              value={newUser.password}
-              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-              autoComplete="new-password"
-              data-1p-ignore
-              data-lpignore="true"
-              readOnly={memberFieldsLocked}
-              onFocus={() => setMemberFieldsLocked(false)}
-              required
-              minLength={8}
-            />
-            <div className="button-row">
-              <button type="submit" disabled={busy}>
-                {t("settings:users.create")}
-              </button>
-            </div>
-          </form>
-        </>
-      )}
       {pickerKind && (
         <FolderPicker
           startPath={

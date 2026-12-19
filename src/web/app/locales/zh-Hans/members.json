@@ -1,0 +1,29 @@
+{
+  "title": "成员",
+  "help": "可以登录这台服务器的人。每位成员都有自己的私人照片库。",
+  "qnap": "用户使用自己的 QNAP 账号登录。mosaicWave 不会在这里添加 NAS 用户。",
+  "loadFailed": "无法加载成员。",
+  "table": {
+    "label": "成员",
+    "username": "用户名",
+    "displayName": "显示名称",
+    "role": "角色",
+    "source": "登录方式",
+    "you": "（你）"
+  },
+  "role": {
+    "admin": "管理员",
+    "member": "成员"
+  },
+  "provider": {
+    "local": "mosaicWave",
+    "qnap": "QNAP"
+  },
+  "add": {
+    "title": "添加成员",
+    "username": "用户名",
+    "displayName": "显示名称",
+    "password": "密码（至少 8 个字符）",
+    "create": "创建成员"
+  }
+}

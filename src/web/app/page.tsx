@@ -16,6 +16,7 @@ import { ImportView } from "./ImportView";
 import { MaintenanceScreen } from "./MaintenanceScreen";
 import { MaintenanceView } from "./MaintenanceView";
 import { useRoute } from "./hashRoute";
+import { MembersView } from "./MembersView";
 import { ServerView } from "./ServerView";
 import { SettingsPanel } from "./SettingsPanel";
 import { TimelineView } from "./TimelineView";
@@ -225,7 +226,15 @@ export default function Home() {
     case "server":
       view =
         me.role === "admin" ? (
-          <ServerView me={me} platform={platform} maintenance={maintenance.status} />
+          <ServerView platform={platform} maintenance={maintenance.status} />
+        ) : (
+          <SettingsPanel me={me} importer={importer} onMe={setMe} />
+        );
+      break;
+    case "members":
+      view =
+        me.role === "admin" ? (
+          <MembersView me={me} platform={platform} />
         ) : (
           <SettingsPanel me={me} importer={importer} onMe={setMe} />
         );

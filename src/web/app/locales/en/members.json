@@ -1,0 +1,29 @@
+{
+  "title": "Members",
+  "help": "The people who can sign in to this server. Each one has a private library.",
+  "qnap": "People sign in with their QNAP account. mosaicWave does not add NAS users here.",
+  "loadFailed": "Could not load the members.",
+  "table": {
+    "label": "Members",
+    "username": "Username",
+    "displayName": "Display name",
+    "role": "Role",
+    "source": "Sign-in",
+    "you": "(you)"
+  },
+  "role": {
+    "admin": "Administrator",
+    "member": "Member"
+  },
+  "provider": {
+    "local": "mosaicWave",
+    "qnap": "QNAP"
+  },
+  "add": {
+    "title": "Add member",
+    "username": "Username",
+    "displayName": "Display name",
+    "password": "Password (8+)",
+    "create": "Create member"
+  }
+}
