@@ -11,7 +11,13 @@ import type { MaintenanceStatus } from "./types";
  * Admin Server page, Server identity: the id apps use to recognise this library, and the action that
  * gives a hand-copied database a new one. Design: doc/mobile.md § Server identity.
  */
-export function ServerIdSection({ maintenance }: { maintenance: MaintenanceStatus }) {
+export function ServerIdSection({
+  maintenance,
+  onNewServer,
+}: {
+  maintenance: MaintenanceStatus;
+  onNewServer: () => void;
+}) {
   const { t } = useTranslation(["settings", "common"]);
   // Making this a new server ends every sign-in, so it only runs under maintenance mode (like Move library).
   const maintenanceOn = maintenance.state === "on";
@@ -48,10 +54,8 @@ export function ServerIdSection({ maintenance }: { maintenance: MaintenanceStatu
         setError(await readDetail(res));
         return;
       }
-      // Every sign-in ended, this one too, so the page cannot ask the server again: show what it answered.
-      const body = (await res.json()) as { server_id: string; data_epoch: number };
-      setIds((old) => (old ? { ...old, server_id: body.server_id, data_epoch: body.data_epoch } : old));
-      setNotice(t("settings:serverId.done"));
+      // Every sign-in ended, this one too: leave the page for the sign-in form.
+      onNewServer();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("settings:serverId.failed"));
     } finally {

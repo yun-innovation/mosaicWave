@@ -137,6 +137,8 @@ async function followJob(id: string | null): Promise<ImportJob> {
 type Props = {
   platform: string;
   maintenance: MaintenanceStatus;
+  /** Making this a new server ended every sign-in, this one too. */
+  onNewServer: () => void;
 };
 
 /**
@@ -144,7 +146,7 @@ type Props = {
  * where the library is stored (and moving it), and the people who can sign in. Personal options
  * (language, thumbnails, your own library backup) are on the Settings page, the same for everyone.
  */
-export function ServerView({ platform, maintenance }: Props) {
+export function ServerView({ platform, maintenance, onNewServer }: Props) {
   const { t } = useTranslation(["settings", "common"]);
   const [host, setHost] = useState<HostSettings | null>(null);
   const [dataDirDraft, setDataDirDraft] = useState("");
@@ -565,7 +567,7 @@ export function ServerView({ platform, maintenance }: Props) {
         </div>
       )}
       <NetworkSection maintenance={maintenance} waitForRestart={waitForApiAfterRestart} />
-      <ServerIdSection maintenance={maintenance} />
+      <ServerIdSection maintenance={maintenance} onNewServer={onNewServer} />
       {pickerKind && (
         <FolderPicker
           startPath={

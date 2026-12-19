@@ -27,7 +27,7 @@ import { useRunningJob } from "./useRunningJob";
 import { useTakeoutImport } from "./useTakeoutImport";
 
 export default function Home() {
-  const { t } = useTranslation(["common"]);
+  const { t } = useTranslation(["common", "auth"]);
   const [route, go] = useRoute();
   const maintenance = useMaintenance();
   const [adminLogin, setAdminLogin] = useState(false);
@@ -37,6 +37,7 @@ export default function Home() {
   const waitingFor = useRunningJob(me?.role === "admin" && maintenance.status.state === "draining");
   const [authReady, setAuthReady] = useState(false);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [signedOutNote, setSignedOutNote] = useState(false);
   const [platform, setPlatform] = useState("standalone");
   const [albums, setAlbums] = useState<LibraryAlbum[] | null>(null);
   const [libraryRev, setLibraryRev] = useState(0);
@@ -146,7 +147,18 @@ export default function Home() {
     setUploadOpen(false);
   }
 
+  // Making this a new server ended every sign-in, this one too: show the sign-in form at once.
+  function onNewServer() {
+    setMe(null);
+    setNeedsSetup(false);
+    setAlbums(null);
+    setUploadOpen(false);
+    setAdminLogin(true);
+    setSignedOutNote(true);
+  }
+
   function onAuthed(user: Me) {
+    setSignedOutNote(false);
     setMe(user);
     setNeedsSetup(false);
   }
@@ -184,6 +196,7 @@ export default function Home() {
         platform={platform}
         onAuthed={onAuthed}
         onBack={locked ? () => setAdminLogin(false) : undefined}
+        notice={signedOutNote ? t("auth:newServerSignedOut") : undefined}
       />
     );
   }
@@ -226,7 +239,7 @@ export default function Home() {
     case "server":
       view =
         me.role === "admin" ? (
-          <ServerView platform={platform} maintenance={maintenance.status} />
+          <ServerView platform={platform} maintenance={maintenance.status} onNewServer={onNewServer} />
         ) : (
           <SettingsPanel me={me} importer={importer} onMe={setMe} />
         );
