@@ -75,7 +75,7 @@ The site database carries the server's identity ([mobile.md § Server identity](
 | This server is a copy that runs next to the original (default) | the default option; `keep_site_id` false | no flag | a new `server_id`; apps treat it as another server |
 | This replaces the original (recovery, new hardware) | **replaces the original**; `keep_site_id=true` | `--keep-site-id` | the archive's `server_id` is kept; apps keep recognising it |
 
-The online choice is stored in `restore-pending.json` and applied at the swap. Either way `data_epoch` becomes one more than the larger of the live server's epoch and the archive's, so an app that cached the earlier data refetches. An archive made before the identity existed (site schema below 8) has no id to keep, so it gets a new one when it is upgraded. A per-user backup or restore never touches the ids.
+The online choice is stored in `restore-pending.json` and applied at the swap. Either way `data_epoch` becomes one more than the larger of the live server's epoch and the archive's, so an app that cached the earlier data refetches. An archive made before the identity existed (site schema below 8) has no id to keep, so it gets a new one when it is upgraded. A per-user backup or restore never touches the ids. Keeping the id on a copy that runs while the original does too gives two servers one `server_id`; nothing detects that ([mobile.md § The same id on more than one server or database](mobile.md#the-same-id-on-more-than-one-server-or-database)).
 
 ## Per-user backup and restore (any signed-in user, Settings)
 
