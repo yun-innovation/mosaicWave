@@ -78,7 +78,6 @@
       "cancelled": "已取消"
     },
     "restoreStaged": "已暫存並檢查，尚未套用",
-    "restoreChecked": "已暫存並檢查",
     "thumbs_other": "{{count, number}} 張縮圖"
   }
 }

@@ -44,8 +44,8 @@ export function ActivityView({ importer, libraryRev }: Props) {
   }, [stagedId, libraryRev, busy]);
 
   function statusText(job: ImportJob): string {
-    if (job.kind === "site_restore" && job.status === "done") {
-      return i18n.t(job.id === stagedId && restorePending ? "import:jobs.restoreStaged" : "import:jobs.restoreChecked");
+    if (job.kind === "site_restore" && job.status === "done" && job.id === stagedId && restorePending) {
+      return i18n.t("import:jobs.restoreStaged");
     }
     return jobStatusLabel(job.status);
   }

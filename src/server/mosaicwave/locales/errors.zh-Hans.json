@@ -66,6 +66,7 @@
   "job_cancelled_thumbs": "已取消：目前已生成的缩略图会保留",
   "job_current_importing": "导入中",
   "job_current_waiting": "等待文件",
+  "job_discarded_site_restore": "已丢弃：没有应用任何内容，资料库保持原样",
   "job_export_done": "导出 {{name}}：{{assets}} 个文件，共 {{zips}} 个 zip",
   "job_export_done_big": "导出 {{name}}：{{assets}} 个文件，共 {{zips}} 个 zip，另有 {{unzipped}} 个文件太大未压缩",
   "job_export_started": "已开始导出",

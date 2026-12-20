@@ -765,7 +765,7 @@ class ImportJobRunner:
             staged = stage_site(archive, self._settings, on_progress=on_progress)
             staged.keep_site_id = keep_site_id
             try:
-                write_pending(self._settings, staged, archive.name)
+                write_pending(self._settings, staged, archive.name, job_id=job_id)
             except BaseException:
                 shutil.rmtree(staged.app_stage, ignore_errors=True)
                 shutil.rmtree(staged.data_stage, ignore_errors=True)

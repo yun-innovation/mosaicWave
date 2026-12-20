@@ -8,7 +8,7 @@ Related: [workflow.md](workflow.md) (the job audit that exists today), [maintena
 
 The Activity page lists background jobs only (import, push, thumbs, site backup) and is read-only. The actions that matter most to an admin leave no trace except the files they changed. An admin cannot answer "who restored the server last Tuesday?", "when did the server id change?", "when was maintenance mode on, and who switched it?" or "who signed in, and who failed to?". `job` and `job_event` are per job, not per event, and a restore replaces the database that would hold them.
 
-A site restore also shows why jobs are not enough: its job ends `done` once the archive is unpacked and checked, while applying it (the restart) and discarding it are separate steps that nothing records. Activity can only guess from whether a restore is still waiting.
+A site restore also shows why jobs are not enough: its job ends `done` once the archive is unpacked and checked, while applying it (the restart) and discarding it are separate steps. Today Discard marks the staging job `cancelled`, and Apply leaves no record at all because the swap replaces the database that held the job.
 
 ## Events to cover
 

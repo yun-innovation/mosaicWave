@@ -111,6 +111,7 @@
   "job_cancel_requested_owner": "拥有者要求取消",
   "job_cancel_requested_admin": "管理员要求取消",
   "job_cancelled_backup": "已取消：没有写入任何备份文件",
+  "job_discarded_site_restore": "已丢弃：没有应用任何内容，资料库保持原样",
   "job_cancelled_site_restore": "已取消：没有暂存任何内容，资料库保持原样",
   "job_cancelled_library_restore": "已取消：没有更改任何内容，资料库保持原样",
   "job_cancelled_move": "已取消：资料库仍在原来的文件夹",

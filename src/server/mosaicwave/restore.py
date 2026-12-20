@@ -526,12 +526,16 @@ def _read_json(path: Path) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-def write_pending(settings: Settings, staged: StagedRestore, archive_name: str) -> None:
-    """Record a staged restore. It is applied the next time the API starts."""
+def write_pending(settings: Settings, staged: StagedRestore, archive_name: str, job_id: str | None = None) -> None:
+    """Record a staged restore. It is applied the next time the API starts.
+
+    ``job_id`` is the job that staged it, so a discard can mark that job (doc/workflow.md).
+    """
     _write_json(
         pending_path(settings),
         {
             "archive": archive_name,
+            "job_id": job_id,
             "stamp": staged.stamp,
             "staged_at": datetime.now(timezone.utc).isoformat(),
             "summary": _summary(staged.manifest),

@@ -138,7 +138,8 @@ def test_a_staged_restore_blocks_new_jobs_until_discarded(tmp_path: Path) -> Non
     client = _seed(settings)
     name = backup_site(settings, settings.backup_dir).path.name
     _lock(client)
-    assert _stage(client, name)["status"] == "done"
+    staged = _stage(client, name)
+    assert staged["status"] == "done"
     assert len(_stages(settings)) == 2
 
     for url in ("/api/v1/backups", f"/api/v1/backups/{name}/restore", "/api/v1/thumbs/generate"):
@@ -146,6 +147,9 @@ def test_a_staged_restore_blocks_new_jobs_until_discarded(tmp_path: Path) -> Non
         assert res.status_code == 409 and res.json()["code"] == "restore_pending", (url, res.text)
 
     assert client.delete("/api/v1/backups/restore").json()["pending"] is None
+    # The job that staged it no longer reads "done": it was discarded, nothing was applied.
+    discarded = next(job for job in client.get("/api/v1/jobs").json()["items"] if job["id"] == staged["id"])
+    assert discarded["status"] == "cancelled" and "Discarded" in discarded["error"], discarded
     assert not _stages(settings) and not restore.pending_path(settings).exists()
     again = client.post("/api/v1/backups")
     assert again.status_code == 200, again.text
