@@ -1,6 +1,7 @@
 {
   "title": "設定",
   "loadFailed": "無法載入設定",
+  "restoreRunning": "正在還原整個伺服器。維護模式會持續到還原結束。",
   "signInAgain": "{{detail}}。請重新整理並登入。如果剛才搬移到 NAS 失敗，請先把 library.db 複製回預設資料夾，再按「建立管理員」。",
   "sessions": {
     "title": "已登入的裝置",

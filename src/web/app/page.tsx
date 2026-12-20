@@ -35,6 +35,8 @@ export default function Home() {
   const [healthError, setHealthError] = useState<string | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const waitingFor = useRunningJob(me?.role === "admin" && maintenance.status.state === "draining");
+  // A site restore is a job, so while it runs the state is `draining` though maintenance is on.
+  const restoreRunning = maintenance.status.state === "draining" && waitingFor?.kind === "site_restore";
   const [authReady, setAuthReady] = useState(false);
   const [needsSetup, setNeedsSetup] = useState(false);
   const [signedOutNote, setSignedOutNote] = useState(false);
@@ -226,7 +228,7 @@ export default function Home() {
       view = <ActivityView importer={importer} libraryRev={libraryRev} />;
       break;
     case "backup":
-      view = me.role === "admin" ? <BackupView importer={importer} maintenance={maintenance.status} /> : <SettingsPanel me={me} importer={importer} onMe={setMe} />;
+      view = me.role === "admin" ? <BackupView importer={importer} maintenance={maintenance.status} restoreRunning={restoreRunning} /> : <SettingsPanel me={me} importer={importer} onMe={setMe} />;
       break;
     case "maintenance":
       view =
@@ -239,7 +241,7 @@ export default function Home() {
     case "server":
       view =
         me.role === "admin" ? (
-          <ServerView platform={platform} maintenance={maintenance.status} onNewServer={onNewServer} />
+          <ServerView platform={platform} maintenance={maintenance.status} restoreRunning={restoreRunning} onNewServer={onNewServer} />
         ) : (
           <SettingsPanel me={me} importer={importer} onMe={setMe} />
         );

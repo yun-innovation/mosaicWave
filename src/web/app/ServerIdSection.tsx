@@ -13,9 +13,11 @@ import type { MaintenanceStatus } from "./types";
  */
 export function ServerIdSection({
   maintenance,
+  restoreRunning,
   onNewServer,
 }: {
   maintenance: MaintenanceStatus;
+  restoreRunning: boolean;
   onNewServer: () => void;
 }) {
   const { t } = useTranslation(["settings", "common"]);
@@ -74,7 +76,8 @@ export function ServerIdSection({
           <p className="detail">{t("settings:serverId.serverId", { id: ids.server_id })}</p>
           <p className="detail">{t("settings:serverId.epoch", { epoch: ids.data_epoch })}</p>
           <p className="detail">{t("settings:serverId.instance", { id: ids.instance_id })}</p>
-          {!maintenanceOn && (
+          {!maintenanceOn && restoreRunning && <p className="detail">{t("settings:restoreRunning")}</p>}
+          {!maintenanceOn && !restoreRunning && (
             <p className="detail">
               {maintenance.state === "draining"
                 ? t("settings:serverId.needsMaintenanceDraining")

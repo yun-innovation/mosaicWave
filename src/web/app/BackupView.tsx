@@ -42,7 +42,15 @@ function summaryText(summary: RestoreSummary): string {
  * the live data as a job. Restart and apply then restarts the server, which swaps the data in before
  * anything opens; this page waits for the server and reloads, and shows what happened.
  */
-export function BackupView({ importer, maintenance }: { importer: TakeoutImport; maintenance: MaintenanceStatus }) {
+export function BackupView({
+  importer,
+  maintenance,
+  restoreRunning,
+}: {
+  importer: TakeoutImport;
+  maintenance: MaintenanceStatus;
+  restoreRunning: boolean;
+}) {
   const { t } = useTranslation(["backup", "common"]);
   const [items, setItems] = useState<BackupItem[] | null>(null);
   const [folder, setFolder] = useState<string | null>(null);
@@ -58,10 +66,7 @@ export function BackupView({ importer, maintenance }: { importer: TakeoutImport;
   const [keepSiteId, setKeepSiteId] = useState(false);
   const { busy, finished, refreshJobs } = importer;
   const disabled = busy || working || waiting !== null;
-  const maintenanceOn = maintenance.state === "on";
-  // The restore job itself makes the state `draining` (a job runs under the flag), though maintenance is on.
-  const restoreRunning = importer.job?.kind === "site_restore";
-  const lastFinished = finished?.kind === "site_backup" || finished?.kind === "site_restore" ? finished.id : null;
+  const maintenanceOn = maintenance.state === "on";  const lastFinished = finished?.kind === "site_backup" || finished?.kind === "site_restore" ? finished.id : null;
 
   const loadList = useCallback(async (signal?: AbortSignal) => {
     try {

@@ -137,6 +137,8 @@ async function followJob(id: string | null): Promise<ImportJob> {
 type Props = {
   platform: string;
   maintenance: MaintenanceStatus;
+  /** A site restore is running (maintenance is on; the state shows `draining`). */
+  restoreRunning: boolean;
   /** Making this a new server ended every sign-in, this one too. */
   onNewServer: () => void;
 };
@@ -146,7 +148,7 @@ type Props = {
  * where the library is stored (and moving it), and the people who can sign in. Personal options
  * (language, thumbnails, your own library backup) are on the Settings page, the same for everyone.
  */
-export function ServerView({ platform, maintenance, onNewServer }: Props) {
+export function ServerView({ platform, maintenance, restoreRunning, onNewServer }: Props) {
   const { t } = useTranslation(["settings", "common"]);
   const [host, setHost] = useState<HostSettings | null>(null);
   const [dataDirDraft, setDataDirDraft] = useState("");
@@ -324,7 +326,8 @@ export function ServerView({ platform, maintenance, onNewServer }: Props) {
           </div>
           <h3 className="section-title divided">{t("settings:move.label")}</h3>
           <p className="detail">{t("settings:move.help")}</p>
-          {!showMoveForm && (
+          {!showMoveForm && restoreRunning && <p className="detail">{t("settings:restoreRunning")}</p>}
+          {!showMoveForm && !restoreRunning && (
             <p className="detail">
               {maintenance.state === "draining" ? t("settings:move.needsMaintenanceDraining") : t("settings:move.needsMaintenance")}{" "}
               <a href={routeHash({ view: "maintenance", albumId: null })}>{t("settings:move.openMaintenance")}</a>
@@ -566,8 +569,8 @@ export function ServerView({ platform, maintenance, onNewServer }: Props) {
           )}
         </div>
       )}
-      <NetworkSection maintenance={maintenance} waitForRestart={waitForApiAfterRestart} />
-      <ServerIdSection maintenance={maintenance} onNewServer={onNewServer} />
+      <NetworkSection maintenance={maintenance} restoreRunning={restoreRunning} waitForRestart={waitForApiAfterRestart} />
+      <ServerIdSection maintenance={maintenance} restoreRunning={restoreRunning} onNewServer={onNewServer} />
       {pickerKind && (
         <FolderPicker
           startPath={

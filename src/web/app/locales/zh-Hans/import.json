@@ -77,6 +77,8 @@
       "error": "错误",
       "cancelled": "已取消"
     },
+    "restoreStaged": "已暂存并检查，尚未应用",
+    "restoreChecked": "已暂存并检查",
     "thumbs_other": "{{count, number}} 张缩略图"
   }
 }

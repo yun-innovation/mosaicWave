@@ -84,6 +84,8 @@
       "error": "error",
       "cancelled": "cancelled"
     },
+    "restoreStaged": "staged and checked, not applied yet",
+    "restoreChecked": "staged and checked",
     "thumbs_one": "{{count, number}} thumb",
     "thumbs_other": "{{count, number}} thumbs"
   }

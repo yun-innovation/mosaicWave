@@ -1,6 +1,7 @@
 {
   "title": "设置",
   "loadFailed": "无法加载设置",
+  "restoreRunning": "正在还原整个服务器。维护模式会持续到还原结束。",
   "signInAgain": "{{detail}}。请刷新页面并登录。如果刚才移动到 NAS 失败，请先把 library.db 复制回默认文件夹，再点击“创建管理员”。",
   "sessions": {
     "title": "已登录的设备",
