@@ -17,9 +17,10 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from mosaicwave.models import SiteSetting, utcnow
+from mosaicwave.models import SiteSetting, UserSession, utcnow
 
 SERVER_ID_KEY = "server_id"
 DATA_EPOCH_KEY = "data_epoch"
@@ -62,11 +63,16 @@ def ensure(session: Session) -> tuple[str, int]:
 
 
 def reset(session: Session) -> tuple[str, int]:
-    """Give this database a new ``server_id`` and raise ``data_epoch`` (a copied database, doc/mobile.md)."""
+    """Give this database a new ``server_id`` and raise ``data_epoch`` (a copied database, doc/mobile.md).
+
+    Every sign-in (``user_session``, web and app, the caller's included) ends with it, so a client that
+    was signed in must ask the server who it is again.
+    """
     _, epoch = ensure(session)
     server_id = new_server_id()
     _set(session, SERVER_ID_KEY, server_id)
     _set(session, DATA_EPOCH_KEY, str(epoch + 1))
+    session.execute(delete(UserSession))
     session.commit()
     return server_id, epoch + 1
 
@@ -108,6 +114,10 @@ def restamp_staged(staged_db: Path, *, live_epoch: int, keep_id: bool) -> None:
     above both it and the archive's, so no app that saw either mistakes the restored data for what it
     holds. ``keep_id`` keeps the archive's id; otherwise (the default) a new one is made. An archive from
     before the identity existed has no table or rows to keep: its database gets an id when it is upgraded.
+
+    Every stored sign-in (``user_session``) in the staged database is deleted too: the signed values are
+    still good (``session.key`` stays on this machine), so without this a restored library would keep
+    old browsers and apps signed in.
     """
     con = sqlite3.connect(str(staged_db))
     try:
@@ -118,6 +128,8 @@ def restamp_staged(staged_db: Path, *, live_epoch: int, keep_id: bool) -> None:
         server_id = archive_id if (keep_id and archive_id) else new_server_id()
         _put(con, SERVER_ID_KEY, server_id)
         _put(con, DATA_EPOCH_KEY, str(max(live_epoch, archive_epoch) + 1))
+        if "user_session" in tables:
+            con.execute("DELETE FROM user_session")
         con.commit()
     finally:
         con.close()

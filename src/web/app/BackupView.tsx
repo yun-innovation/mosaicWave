@@ -42,7 +42,15 @@ function summaryText(summary: RestoreSummary): string {
  * the live data as a job. Restart and apply then restarts the server, which swaps the data in before
  * anything opens; this page waits for the server and reloads, and shows what happened.
  */
-export function BackupView({ importer, maintenance }: { importer: TakeoutImport; maintenance: MaintenanceStatus }) {
+export function BackupView({
+  importer,
+  maintenance,
+  restoreRunning,
+}: {
+  importer: TakeoutImport;
+  maintenance: MaintenanceStatus;
+  restoreRunning: boolean;
+}) {
   const { t } = useTranslation(["backup", "common"]);
   const [items, setItems] = useState<BackupItem[] | null>(null);
   const [folder, setFolder] = useState<string | null>(null);
@@ -58,8 +66,7 @@ export function BackupView({ importer, maintenance }: { importer: TakeoutImport;
   const [keepSiteId, setKeepSiteId] = useState(false);
   const { busy, finished, refreshJobs } = importer;
   const disabled = busy || working || waiting !== null;
-  const maintenanceOn = maintenance.state === "on";
-  const lastFinished = finished?.kind === "site_backup" || finished?.kind === "site_restore" ? finished.id : null;
+  const maintenanceOn = maintenance.state === "on";  const lastFinished = finished?.kind === "site_backup" || finished?.kind === "site_restore" ? finished.id : null;
 
   const loadList = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -318,10 +325,22 @@ export function BackupView({ importer, maintenance }: { importer: TakeoutImport;
       )}
 
       <h3 className="section-title divided">{t("backup:restore.title")}</h3>
-      {!maintenanceOn && !waiting && (
+      {!maintenanceOn && !waiting && restoreRunning && (
+        <p className="detail import-progress">{t("backup:restore.running")}</p>
+      )}
+      {!maintenanceOn && !waiting && !restoreRunning && (
         <p className="detail">
-          {t("backup:restore.needsMaintenance")}{" "}
-          <a href={routeHash({ view: "maintenance", albumId: null })}>{t("backup:restore.turnOn")}</a>
+          {maintenance.state === "draining" ? (
+            <>
+              {t("backup:restore.starting")}{" "}
+              <a href={routeHash({ view: "maintenance", albumId: null })}>{t("backup:restore.openMaintenance")}</a>
+            </>
+          ) : (
+            <>
+              {t("backup:restore.needsMaintenance")}{" "}
+              <a href={routeHash({ view: "maintenance", albumId: null })}>{t("backup:restore.turnOn")}</a>
+            </>
+          )}
         </p>
       )}
       {waiting && (

@@ -9,6 +9,8 @@ import type { MaintenanceStatus } from "./types";
 
 type Props = {
   maintenance: MaintenanceStatus;
+  /** A site restore is running (maintenance is on; the state shows `draining`). */
+  restoreRunning: boolean;
   /** Resolves once the API answers again after a restart (shared with Move library). */
   waitForRestart: () => Promise<void>;
 };
@@ -22,7 +24,7 @@ function parseAddresses(text: string): string[] {
  * interface, or a typed list). Changing it restarts the server, so it needs maintenance mode.
  * Rules and failure handling: doc/deployment.md § Bind address.
  */
-export function NetworkSection({ maintenance, waitForRestart }: Props) {
+export function NetworkSection({ maintenance, restoreRunning, waitForRestart }: Props) {
   const { t } = useTranslation(["settings"]);
   const [net, setNet] = useState<NetworkSettings | null>(null);
   const [mode, setMode] = useState<NetworkSettings["mode"]>("local");
@@ -144,12 +146,17 @@ export function NetworkSection({ maintenance, waitForRestart }: Props) {
           )}
           {net.startup_locked && <p className="detail">{t("settings:network.startupLocked")}</p>}
           {net.port_startup_locked && <p className="detail">{t("settings:network.portStartupLocked")}</p>}
-          {!(net.startup_locked && net.port_startup_locked) && needsMaintenance && !busy && (
+          {!(net.startup_locked && net.port_startup_locked) && needsMaintenance && restoreRunning && (
+            <p className="detail">{t("settings:restoreRunning")}</p>
+          )}
+          {!(net.startup_locked && net.port_startup_locked) && needsMaintenance && !restoreRunning && (
             <p className="detail">
               {t("settings:network.needsMaintenance")}{" "}
               <a href={routeHash({ view: "maintenance", albumId: null })}>{t("settings:move.openMaintenance")}</a>
             </p>
           )}
+          {!needsMaintenance && (
+          <>
           <div role="radiogroup" aria-label="127.0.0.1">
             <label className="radio-row">
               <input type="radio" name="bind_loopback" checked disabled readOnly /> {t("settings:network.loopbackFixed")}
@@ -210,6 +217,8 @@ export function NetworkSection({ maintenance, waitForRestart }: Props) {
               {t("settings:network.save")}
             </button>
           </div>
+          </>
+          )}
         </>
       )}
     </div>

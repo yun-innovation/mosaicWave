@@ -13,9 +13,11 @@ type Props = {
   onAuthed: (me: Me) => void;
   /** Maintenance: back to the alert page. */
   onBack?: () => void;
+  /** Shown above the form, for example after the admin made this a new server. */
+  notice?: string;
 };
 
-export function AuthScreen({ mode, platform, onAuthed, onBack }: Props) {
+export function AuthScreen({ mode, platform, onAuthed, onBack, notice }: Props) {
   const { t } = useTranslation(["auth", "common", "maintenance"]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -56,6 +58,7 @@ export function AuthScreen({ mode, platform, onAuthed, onBack }: Props) {
     <main>
       <BrandLockup lede={mode === "setup" ? t("auth:lede.setup") : t("auth:lede.login")} />
       <form className="card import" onSubmit={onSubmit}>
+        {notice && <p className="detail">{notice}</p>}
         <p className="detail">
           {mode === "setup" ? t("auth:account.firstAdmin", { account }) : account}
         </p>

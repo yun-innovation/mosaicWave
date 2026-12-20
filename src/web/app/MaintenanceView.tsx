@@ -63,7 +63,9 @@ export function MaintenanceView({ status, running, onChanged }: Props) {
       <div className="import">
         <p className="detail">{t("maintenance:intro")}</p>
         <p className={on ? "status fail" : "detail"} role="status">
-          {t(`maintenance:state.${status.state}`)}
+          {t(
+            `maintenance:state.${status.state === "draining" && running?.kind === "site_restore" ? "restoring" : status.state}`,
+          )}
           {on && status.since ? ` ${t("maintenance:since", { time: formatDateTime(status.since) })}` : ""}
         </p>
         {status.state === "draining" && (

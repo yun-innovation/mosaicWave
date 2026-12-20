@@ -2,6 +2,10 @@
 
 **Phase 3 — done.** `job` / `job_event` in SQLite; Takeout import writes a job; `GET /api/v1/jobs`.
 
+Jobs are not a log of everything that happened: restores, id resets and the like are not jobs. A planned event log would cover them ([event-log.md](event-log.md)).
+
+A site restore job ends `done` when the archive is unpacked and checked; `restore-pending.json` then records the job id. **Discard** (`DELETE /backups/restore`) sets that job to `cancelled` with the note "Discarded: nothing was applied". **Apply** swaps the database, which drops the row.
+
 Related: [takeout.md](takeout.md), [schema.md](schema.md), [architecture.md](architecture.md).
 
 ## Why

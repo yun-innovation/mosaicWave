@@ -24,6 +24,31 @@ export function ActivityView({ importer, libraryRev }: Props) {
   const { t } = useTranslation(["import"]);
   const [jobs, setJobs] = useState<ImportJob[] | null>(null);
   const { busy } = importer;
+  // A finished site restore has only unpacked and checked the archive; it is applied (or discarded)
+  // later on the Backup page. Admin only, so a 403 for anyone else just leaves this unknown.
+  const [restorePending, setRestorePending] = useState(false);
+  const stagedId = jobs?.find((job) => job.kind === "site_restore" && job.status === "done")?.id ?? null;
+
+  useEffect(() => {
+    if (!stagedId) {
+      setRestorePending(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    apiFetch("/api/v1/backups/restore", { signal: ctrl.signal })
+      .then(async (res) => {
+        if (res.ok) setRestorePending(Boolean(((await res.json()) as { pending?: unknown }).pending));
+      })
+      .catch(() => undefined);
+    return () => ctrl.abort();
+  }, [stagedId, libraryRev, busy]);
+
+  function statusText(job: ImportJob): string {
+    if (job.kind === "site_restore" && job.status === "done" && job.id === stagedId && restorePending) {
+      return i18n.t("import:jobs.restoreStaged");
+    }
+    return jobStatusLabel(job.status);
+  }
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -57,7 +82,7 @@ export function ActivityView({ importer, libraryRev }: Props) {
           {jobs.map((job) => (
             <li key={job.id ?? `${job.created_at}-${job.status}`}>
               <span className="name">
-                {jobKindLabel(job.kind)} · {jobStatusLabel(job.status)}
+                {jobKindLabel(job.kind)} · {statusText(job)}
                 {job.status === "done" && job.kind === "thumb_batch" && job.processed
                   ? ` · ${t("import:jobs.thumbs", { count: job.processed })}`
                   : ""}

@@ -593,7 +593,7 @@
             "method": "POST",
             "header": [],
             "url": "{{baseUrl}}/api/v1/site/id/reset",
-            "description": "Admin. Gives this database a new server_id and raises data_epoch; returns both. For a database copied by hand (file copy, VM clone) that must not be taken for the original. Apps that knew the old id see a different server and sign in again."
+            "description": "Admin. Needs maintenance mode on (409 maintenance_required). Gives this database a new server_id and raises data_epoch; returns both. Ends every sign-in, the admin's own included (all user_session rows are deleted), so sign in again afterwards; while maintenance is on, a signed-out caller gets 503 maintenance except on sign-in. For a database copied by hand (file copy, VM clone) that must not be taken for the original. Apps that knew the old id see a different server and sign in again."
           }
         },
         {

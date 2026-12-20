@@ -18,7 +18,7 @@ from mosaicwave.db import make_engine
 from mosaicwave.main import create_app
 from mosaicwave.restore import apply_pending, restore_site, stage_site, write_pending
 from mosaicwave.schema.steps import STEPS
-from tests.authutil import authed_client
+from tests.authutil import ADMIN_PASS, ADMIN_USER, authed_client, setup_admin
 
 
 def _settings(root: Path) -> Settings:
@@ -34,6 +34,11 @@ def _status(client: TestClient) -> dict:
 def _dispose(client: TestClient) -> None:
     client.app.state.library_dbs.dispose_all()
     client.app.state.engine.dispose()
+
+
+def _maintenance_on(client: TestClient) -> None:
+    res = client.put("/api/v1/maintenance", json={"enabled": True, "reason": "new server id"})
+    assert res.status_code == 200, res.text
 
 
 def _stored(settings: Settings) -> tuple[str | None, int]:
@@ -173,7 +178,9 @@ def test_epoch_goes_above_the_live_servers_epoch(tmp_path: Path) -> None:
     settings = _settings(tmp_path)
     client = authed_client(settings)
     archive = backup_site(settings, tmp_path / "out").path
+    _maintenance_on(client)
     client.post("/api/v1/site/id/reset")  # the live server moves on: epoch 2
+    setup_admin(client)  # a reset ends every sign-in, this one too
     client.post("/api/v1/site/id/reset")  # epoch 3
     live = _status(client)["data_epoch"]
     assert live == 3
@@ -249,6 +256,7 @@ def test_admin_can_make_this_a_new_server(tmp_path: Path) -> None:
     settings = _settings(tmp_path)
     client = authed_client(settings)
     before = _status(client)
+    _maintenance_on(client)
     res = client.post("/api/v1/site/id/reset")
     assert res.status_code == 200, res.text
     body = res.json()
@@ -257,8 +265,70 @@ def test_admin_can_make_this_a_new_server(tmp_path: Path) -> None:
     after = _status(client)
     assert (after["server_id"], after["data_epoch"]) == (body["server_id"], body["data_epoch"])
     assert after["instance_id"] == before["instance_id"]
+    setup_admin(client)  # the reset ended this sign-in too
     shown = client.get("/api/v1/settings").json()
     assert (shown["server_id"], shown["data_epoch"]) == (body["server_id"], body["data_epoch"])
+
+
+def test_reset_ends_every_sign_in_but_a_new_one_works(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    admin = authed_client(settings)
+    token = admin.post(
+        "/api/v1/auth/login",
+        json={"username": ADMIN_USER, "password": ADMIN_PASS, "token": True},
+    ).json()["session_token"]
+    bearer = {"Authorization": f"Bearer {token}"}
+    assert admin.get("/api/v1/me", headers=bearer).status_code == 200
+
+    _maintenance_on(admin)
+    assert admin.post("/api/v1/site/id/reset").status_code == 200
+
+    # Maintenance mode is on, so a caller with no valid sign-in is refused as "not an admin" (503) first;
+    # once maintenance ends the same calls get 401.
+    assert admin.get("/api/v1/me").status_code == 503  # the browser session
+    assert TestClient(admin.app).get("/api/v1/me", headers=bearer).status_code == 503  # the app token
+    off = admin.put("/api/v1/maintenance", json={"enabled": False})
+    assert off.status_code == 401  # the admin is signed out too
+    setup_admin(admin)  # an admin can sign in during maintenance
+    assert admin.put("/api/v1/maintenance", json={"enabled": False}).status_code == 200
+    assert admin.get("/api/v1/me").status_code == 200
+    assert TestClient(admin.app).get("/api/v1/me", headers=bearer).status_code == 401  # the old app token
+
+
+def _sign_in_count(settings: Settings) -> int:
+    con = sqlite3.connect(settings.database_path)
+    try:
+        return con.execute("SELECT COUNT(*) FROM user_session").fetchone()[0]
+    finally:
+        con.close()
+
+
+@pytest.mark.parametrize("keep_id", [True, False])
+def test_restore_ends_every_sign_in(tmp_path: Path, keep_id: bool) -> None:
+    settings = _settings(tmp_path)
+    client = authed_client(settings)
+    archive = backup_site(settings, tmp_path / "out").path
+    assert _sign_in_count(settings) >= 1  # the archive carries this sign-in
+    _dispose(client)
+
+    restore_site(archive, settings, keep_site_id=keep_id)
+    assert _sign_in_count(settings) == 0
+
+    again = TestClient(create_app(settings))
+    assert again.get("/api/v1/me").status_code == 401
+    setup_admin(again)
+    assert again.get("/api/v1/me").status_code == 200
+
+
+def test_reset_needs_maintenance_mode(tmp_path: Path) -> None:
+    settings = _settings(tmp_path)
+    client = authed_client(settings)
+    before = _status(client)
+    res = client.post("/api/v1/site/id/reset")
+    assert res.status_code == 409, res.text
+    assert res.json()["code"] == "maintenance_required"
+    assert _status(client)["server_id"] == before["server_id"]
+    assert client.get("/api/v1/me").status_code == 200  # nothing was signed out
 
 
 def test_reset_needs_an_admin(tmp_path: Path) -> None:

@@ -4,13 +4,25 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { apiFetch, HostSettings, readDetail } from "./api";
+import { routeHash } from "./hashRoute";
+import type { MaintenanceStatus } from "./types";
 
 /**
  * Admin Server page, Server identity: the id apps use to recognise this library, and the action that
  * gives a hand-copied database a new one. Design: doc/mobile.md § Server identity.
  */
-export function ServerIdSection() {
+export function ServerIdSection({
+  maintenance,
+  restoreRunning,
+  onNewServer,
+}: {
+  maintenance: MaintenanceStatus;
+  restoreRunning: boolean;
+  onNewServer: () => void;
+}) {
   const { t } = useTranslation(["settings", "common"]);
+  // Making this a new server ends every sign-in, so it only runs under maintenance mode (like Move library).
+  const maintenanceOn = maintenance.state === "on";
   const [ids, setIds] = useState<Pick<HostSettings, "server_id" | "data_epoch" | "instance_id"> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -44,8 +56,8 @@ export function ServerIdSection() {
         setError(await readDetail(res));
         return;
       }
-      await load();
-      setNotice(t("settings:serverId.done"));
+      // Every sign-in ended, this one too: leave the page for the sign-in form.
+      onNewServer();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("settings:serverId.failed"));
     } finally {
@@ -64,12 +76,25 @@ export function ServerIdSection() {
           <p className="detail">{t("settings:serverId.serverId", { id: ids.server_id })}</p>
           <p className="detail">{t("settings:serverId.epoch", { epoch: ids.data_epoch })}</p>
           <p className="detail">{t("settings:serverId.instance", { id: ids.instance_id })}</p>
-          <p className="detail">{t("settings:serverId.resetHelp")}</p>
-          <div className="button-row">
-            <button type="button" disabled={busy} onClick={() => void reset()}>
-              {busy ? t("common:working") : t("settings:serverId.reset")}
-            </button>
-          </div>
+          {!maintenanceOn && restoreRunning && <p className="detail">{t("settings:restoreRunning")}</p>}
+          {!maintenanceOn && !restoreRunning && (
+            <p className="detail">
+              {maintenance.state === "draining"
+                ? t("settings:serverId.needsMaintenanceDraining")
+                : t("settings:serverId.needsMaintenance")}{" "}
+              <a href={routeHash({ view: "maintenance", albumId: null })}>{t("settings:move.openMaintenance")}</a>
+            </p>
+          )}
+          {maintenanceOn && (
+            <>
+              <p className="detail">{t("settings:serverId.resetHelp")}</p>
+              <div className="button-row">
+                <button type="button" disabled={busy} onClick={() => void reset()}>
+                  {busy ? t("common:working") : t("settings:serverId.reset")}
+                </button>
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

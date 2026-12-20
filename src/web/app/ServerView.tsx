@@ -137,6 +137,10 @@ async function followJob(id: string | null): Promise<ImportJob> {
 type Props = {
   platform: string;
   maintenance: MaintenanceStatus;
+  /** A site restore is running (maintenance is on; the state shows `draining`). */
+  restoreRunning: boolean;
+  /** Making this a new server ended every sign-in, this one too. */
+  onNewServer: () => void;
 };
 
 /**
@@ -144,7 +148,7 @@ type Props = {
  * where the library is stored (and moving it), and the people who can sign in. Personal options
  * (language, thumbnails, your own library backup) are on the Settings page, the same for everyone.
  */
-export function ServerView({ platform, maintenance }: Props) {
+export function ServerView({ platform, maintenance, restoreRunning, onNewServer }: Props) {
   const { t } = useTranslation(["settings", "common"]);
   const [host, setHost] = useState<HostSettings | null>(null);
   const [dataDirDraft, setDataDirDraft] = useState("");
@@ -278,6 +282,8 @@ export function ServerView({ platform, maintenance }: Props) {
   const storageLocked = host?.env_override === true;
   // Moving copies the whole library, so it only runs while maintenance mode is on (milestone 13).
   const moveLocked = storageLocked || maintenance.state !== "on";
+  // The form shows only while maintenance is on; a locked data folder keeps it, disabled, with its reason.
+  const showMoveForm = storageLocked || maintenance.state === "on";
   return (
     <section className="card settings titled-sections">
       <div className="gallery-head">
@@ -320,12 +326,15 @@ export function ServerView({ platform, maintenance }: Props) {
           </div>
           <h3 className="section-title divided">{t("settings:move.label")}</h3>
           <p className="detail">{t("settings:move.help")}</p>
-          {!storageLocked && !busy && maintenance.state !== "on" && (
+          {!showMoveForm && restoreRunning && <p className="detail">{t("settings:restoreRunning")}</p>}
+          {!showMoveForm && !restoreRunning && (
             <p className="detail">
               {maintenance.state === "draining" ? t("settings:move.needsMaintenanceDraining") : t("settings:move.needsMaintenance")}{" "}
               <a href={routeHash({ view: "maintenance", albumId: null })}>{t("settings:move.openMaintenance")}</a>
             </p>
           )}
+          {showMoveForm && (
+          <>
           <div className="dest-tabs" role="tablist" aria-label={t("settings:move.label")}>
             <button
               type="button"
@@ -556,10 +565,12 @@ export function ServerView({ platform, maintenance }: Props) {
               {t("settings:move.useAppFolder")}
             </button>
           </div>
+          </>
+          )}
         </div>
       )}
-      <NetworkSection maintenance={maintenance} waitForRestart={waitForApiAfterRestart} />
-      <ServerIdSection />
+      <NetworkSection maintenance={maintenance} restoreRunning={restoreRunning} waitForRestart={waitForApiAfterRestart} />
+      <ServerIdSection maintenance={maintenance} restoreRunning={restoreRunning} onNewServer={onNewServer} />
       {pickerKind && (
         <FolderPicker
           startPath={

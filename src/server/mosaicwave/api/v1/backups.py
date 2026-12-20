@@ -17,11 +17,11 @@ from mosaicwave.api.v1.library import ImportOut, _busy_error, _job_out
 from mosaicwave.api.v1.maintenance import job_running
 from mosaicwave.archive import SITE_NAME, ArchiveError
 from mosaicwave.auth.deps import require_admin, require_user_brief
-from mosaicwave.jobtext import localized_warnings
+from mosaicwave.jobtext import add_event, jt, localized_warnings, set_error
 from mosaicwave.config import schedule_api_restart
 from mosaicwave.db import get_session
 from mosaicwave.library.importjob import ImportBusy, ImportJobRunner
-from mosaicwave.models import User
+from mosaicwave.models import Job, User
 
 router = APIRouter()
 
@@ -188,10 +188,20 @@ def get_restore(request: Request, _admin: User = Depends(require_admin)) -> Rest
 
 
 @router.delete("/backups/restore", response_model=RestoreStateOut)
-def delete_restore(request: Request, _admin: User = Depends(require_admin)) -> RestoreStateOut:
-    """Discard a staged restore and forget the last result."""
+def delete_restore(
+    request: Request, _admin: User = Depends(require_admin), session: Session = Depends(get_session)
+) -> RestoreStateOut:
+    """Discard a staged restore and forget the last result. The job that staged it ends `cancelled`."""
     settings = request.app.state.settings
+    pending = restore.read_pending(settings)
     restore.discard_pending(settings)
+    job_id = (pending or {}).get("job_id")
+    row = session.get(Job, job_id) if isinstance(job_id, str) else None
+    if row is not None and row.kind == "site_restore" and row.status == "done":
+        row.status = "cancelled"
+        set_error(row, jt("job_discarded_site_restore"))
+        add_event(session, row.id, "info", jt("job_discarded_site_restore"))
+        session.commit()
     restore.clear_result(settings)
     return _restore_state(settings)
 

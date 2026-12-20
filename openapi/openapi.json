@@ -2391,7 +2391,7 @@
     "/api/v1/site/id/reset": {
       "post": {
         "summary": "Reset Site Id",
-        "description": "Make this a new server: a new ``server_id`` and a higher ``data_epoch``.\n\nFor a database copied by hand (file copy, VM clone) that must not be taken for the original. Apps\nthat knew the old id see a different server and sign in again.",
+        "description": "Make this a new server: a new ``server_id`` and a higher ``data_epoch``.\n\nFor a database copied by hand (file copy, VM clone) that must not be taken for the original. Apps\nthat knew the old id see a different server and sign in again: every sign-in ends, the caller's too,\nso it needs maintenance mode (``409 maintenance_required`` otherwise).",
         "operationId": "reset_site_id_api_v1_site_id_reset_post",
         "responses": {
           "200": {
@@ -2528,7 +2528,7 @@
       },
       "delete": {
         "summary": "Delete Restore",
-        "description": "Discard a staged restore and forget the last result.",
+        "description": "Discard a staged restore and forget the last result. The job that staged it ends `cancelled`.",
         "operationId": "delete_restore_api_v1_backups_restore_delete",
         "responses": {
           "200": {

@@ -1,6 +1,7 @@
 {
   "title": "Settings",
   "loadFailed": "failed to load settings",
+  "restoreRunning": "A site restore is running. Maintenance mode stays on until it ends.",
   "signInAgain": "{{detail}}. Reload and sign in. If a NAS move just failed, copy library.db back to the default folder before Create admin.",
   "sessions": {
     "title": "Signed-in devices",
@@ -101,9 +102,11 @@
     "instance": "This install: {{id}}",
     "resetHelp": "Use this only when the library data was copied by hand (a file copy or a cloned machine) and both copies will run. A restore from a backup asks for this itself.",
     "reset": "Make this a new server",
-    "confirm": "Give this server a new id? Apps that know it will treat it as a different server and ask their users to sign in again.",
-    "done": "This is now a new server. Apps will sign in again.",
-    "failed": "Could not make this a new server."
+    "confirm": "Give this server a new id? Apps that know it will treat it as a different server and ask their users to sign in again. Everyone is signed out, you included.",
+    "done": "This is now a new server. Everyone, you included, is signed out; sign in again.",
+    "failed": "Could not make this a new server.",
+    "needsMaintenance": "Making this a new server signs everyone out, so it needs maintenance mode.",
+    "needsMaintenanceDraining": "Maintenance mode is waiting for the running job to finish. Making this a new server needs it to be on."
   },
   "network": {
     "title": "Network",

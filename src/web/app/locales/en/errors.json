@@ -113,6 +113,7 @@
   "job_cancel_requested_owner": "Cancel requested by owner",
   "job_cancel_requested_admin": "Cancel requested by admin",
   "job_cancelled_backup": "Cancelled: no archive was written",
+  "job_discarded_site_restore": "Discarded: nothing was applied; the library is unchanged",
   "job_cancelled_site_restore": "Cancelled: nothing was staged; the library is unchanged",
   "job_cancelled_library_restore": "Cancelled: nothing was changed; the library is as it was",
   "job_cancelled_move": "Cancelled: the library stays in its folder",

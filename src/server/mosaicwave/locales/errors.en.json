@@ -66,6 +66,7 @@
   "job_cancelled_thumbs": "Cancelled: the thumbnails made so far are kept",
   "job_current_importing": "importing",
   "job_current_waiting": "waiting for files",
+  "job_discarded_site_restore": "Discarded: nothing was applied; the library is unchanged",
   "job_export_done": "Export {{name}}: {{assets}} files in {{zips}} zip(s)",
   "job_export_done_big": "Export {{name}}: {{assets}} files in {{zips}} zip(s) and {{unzipped}} too big to zip",
   "job_export_started": "Export started",

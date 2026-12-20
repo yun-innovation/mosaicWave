@@ -66,6 +66,7 @@
   "job_cancelled_thumbs": "已取消：目前已產生的縮圖會保留",
   "job_current_importing": "匯入中",
   "job_current_waiting": "等待檔案",
+  "job_discarded_site_restore": "已捨棄：沒有套用任何內容，資料庫維持原狀",
   "job_export_done": "匯出 {{name}}：{{assets}} 個檔案，共 {{zips}} 個 zip",
   "job_export_done_big": "匯出 {{name}}：{{assets}} 個檔案，共 {{zips}} 個 zip，另有 {{unzipped}} 個檔案太大未壓縮",
   "job_export_started": "已開始匯出",
