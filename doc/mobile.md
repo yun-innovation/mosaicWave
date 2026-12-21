@@ -28,7 +28,7 @@ Not needed from this repo: push notifications, share links (milestone 11), a mob
 
 - **Sign in:** server URL, then username and password through `POST /auth/login` (the server checks them with the QNAP or local provider). The URL and session value live in the platform's secure storage. The app sends its language in `X-MosaicWave-Language` and shows dates in the account's `time_zone` and `use_dst`, the same rules as the web ([i18n.md](i18n.md)): the server stores and sends UTC, the client formats.
 - **Browse:** the timeline is `GET /assets` with cursor paging, `GET /assets/months` for the scrubber, search through `q`, `taken_from` and `taken_to`; albums through `/albums`. Thumbnails are cached on disk by asset id.
-- **Select many, export:** the same album and export endpoints as the web.
+- **Select many, share:** albums are edited through the album endpoints (create, rename, delete, add and remove members) and photos through `DELETE /assets/{id}`, the same calls as the web. Getting photos out of the library is the phone's **share sheet**: the app downloads the originals (`GET /assets/{id}/file`) to a temporary folder, hands them to the system, and deletes them afterwards. The server's export job (`/me/exports`) is for the web (taking a library out as ordinary files) and the app does not use it. Saving to the phone's gallery is a different, risky thing: see [Photos that came from the server](#photos-that-came-from-the-server).
 - **Offline replica:** metadata only, per [schema.md](schema.md#client-replica-web--mobile); pushes carry `base_rev`; a `409` means refetch and ask. Last in the order.
 
 ## Upload and the operating system
@@ -58,6 +58,16 @@ The verbs and headers follow [tus 1.0](https://tus.io/protocols/resumable-upload
 The last byte completes the upload **in the same response**: the server checks the SHA-256 of the whole file against `content_hash` and answers `{state: "done", asset: {…}}` (the usual asset JSON). A mismatch deletes the partial file and answers `422 upload_hash_mismatch`; the app starts that photo over. A `PATCH` that would pass `Upload-Length` is refused (`400 upload_too_long`) and changes nothing.
 
 `content_hash` is the SHA-256 in lower-case hex, the same value the server stores in `asset.content_hash` for Takeout imports, so a photo imported from Takeout earlier is recognised and not uploaded again. An asset found by a folder scan may have **no stored hash**; the server does not read every file to find out, so such a photo is not recognised by `check`, `POST /uploads` or the finish step and the same photo can then be added a second time under `Uploads/{year}/`. Takeout imports and uploads always store the hash, and so does deleting a photo.
+
+### Photos that came from the server
+
+A photo the app saved from the server into the phone's gallery must never be uploaded back, and a later gallery sync must never ping-pong or wait on itself. The server cannot prevent this: `check` only matches the SHA-256, and the phone's OS may change the bytes when it saves (stripped metadata, HEIC converted), so the saved copy can have a new hash and be taken for a new photo. The rules for the app (kept in the app repo, `doc/architecture.md`, Gallery safety):
+
+- The app does **not** save to the gallery by itself. Sharing goes through the system share sheet; what the share sheet's own "Save to gallery" does is outside the app's control.
+- A deliberate "Save to gallery" action may exist only after the upload ledger can mark an item as "came from the server" (its local gallery id and the server asset id), written **before** the save finishes. The uploader skips such items by local id and never relies on the hash alone.
+- Two-way gallery sync, if it is ever built, gives each item one direction and never makes one side wait for the other.
+
+No server change is planned for this; if one turns out to be needed (for example the app telling the server a hash is a copy it saved), it is proposed here first.
 
 ### On the server
 
