@@ -27,9 +27,7 @@
     "none": "No photos match this search."
   },
   "scrubber": {
-    "label": "Jump to a date",
-    "from": "Showing {{when}} and older",
-    "latest": "Back to newest"
+    "label": "Jump to a date"
   },
   "album": {
     "filter": "Search albums by name",

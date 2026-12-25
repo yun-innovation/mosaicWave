@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { apiFetch, readDetail } from "./api";
 import { AssetViewer } from "./AssetViewer";
-import { chosenTimeZone, dayKey, formatDay, formatMonth, formatMonthKey, monthEndInstant, dateRangeInstants } from "./format";
+import { chosenTimeZone, dayKey, formatDay, formatMonth, monthEndInstant, monthStartInstant, dateRangeInstants } from "./format";
 import i18n from "./i18n";
 import { storedPageSize } from "./pageSize";
 import { SelectionBar } from "./SelectionBar";
@@ -56,6 +56,9 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
   const [selected, setSelected] = useState<Asset | null>(null);
   // Set by the scrubber: the list starts at this month instead of the newest photo.
   const [anchor, setAnchor] = useState<{ month: string; before: string } | null>(null);
+  // The newest month (or UNDATED) the list holds when it was started by the scrubber. Scrolling up loads the
+  // months above it one by one; null = the list starts at the newest photo, so there is nothing above.
+  const [topMonth, setTopMonth] = useState<string | null>(null);
   const [months, setMonths] = useState<MonthsList | null>(null);
   const [activeMonth, setActiveMonth] = useState<string | null>(null);
   // What the search row shows (draft) and what the list is using (applied, set on Search).
@@ -67,6 +70,13 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
   const top = useRef<HTMLDivElement>(null);
   const searching = Boolean(applied.q || applied.from || applied.to);
   const before = anchor?.before ?? null;
+  const anchorMonth = anchor?.month ?? null;
+  // Counts the lists the first page has replaced, so a month still arriving for an older list is dropped.
+  const epoch = useRef(0);
+  const loadingNewer = useRef(false);
+  const newerFailed = useRef(false);
+  // Page height and scroll position from just before months were put above, to keep the view where it was.
+  const shift = useRef<{ height: number; y: number } | null>(null);
   const zone = chosenTimeZone(); // changes re-render this view: applyTimeZone emits the language event
 
   useEffect(() => {
@@ -107,6 +117,11 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
         const body = (await res.json()) as AssetList;
         setAssets((prev) => (cursor && prev ? [...prev, ...body.items] : body.items));
         setNextCursor(body.next_cursor);
+        if (!cursor) {
+          epoch.current += 1;
+          newerFailed.current = false;
+          setTopMonth(anchorMonth);
+        }
       } catch (err: unknown) {
         if (isAbortError(err)) return;
         if (!cursor) setAssets(null);
@@ -114,8 +129,68 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
       }
     },
     // `zone` is a dependency because a date range means different instants in another zone.
-    [albumId, before, applied, zone.zone, zone.dst],
+    [albumId, before, anchorMonth, applied, zone.zone, zone.dst],
   );
+
+  // The month above the newest one held (a stop on the scrubber's rail), if the list was started at a month.
+  const stops = months ? [...months.months.map((m) => m.month), ...(months.undated > 0 ? [UNDATED] : [])] : [];
+  const topIndex = topMonth ? stops.indexOf(topMonth) : -1;
+  const newerMonth = topIndex > 0 && !searching ? stops[topIndex - 1] : null;
+
+  // Loads every photo of `newerMonth` (all its pages, so it joins the list without a gap) and puts it above.
+  const loadNewer = useCallback(async () => {
+    if (!newerMonth || loadingNewer.current || newerFailed.current) return;
+    loadingNewer.current = true;
+    const started = epoch.current;
+    try {
+      const items: Asset[] = [];
+      let cursor: string | null = null;
+      do {
+        const qs = new URLSearchParams({
+          limit: "200",
+          taken_from: monthStartInstant(newerMonth),
+          taken_to: monthEndInstant(newerMonth),
+        });
+        if (cursor) qs.set("cursor", cursor);
+        if (albumId) qs.set("album_id", albumId);
+        const res = await apiFetch(`/api/v1/assets?${qs}`);
+        if (!res.ok) {
+          newerFailed.current = true;
+          return;
+        }
+        const body = (await res.json()) as AssetList;
+        items.push(...body.items);
+        cursor = body.next_cursor;
+        if (epoch.current !== started) return; // a newer first page replaced the list meanwhile
+      } while (cursor);
+      shift.current = { height: document.documentElement.scrollHeight, y: window.scrollY };
+      setAssets((prev) => (prev ? [...items, ...prev] : prev));
+      setTopMonth(newerMonth);
+    } catch {
+      newerFailed.current = true;
+    } finally {
+      loadingNewer.current = false;
+    }
+  }, [newerMonth, albumId]);
+
+  // After months were put above, move the page down by their height so the photos on screen stay put.
+  useLayoutEffect(() => {
+    const from = shift.current;
+    if (!from) return;
+    shift.current = null;
+    window.scrollTo(0, from.y + document.documentElement.scrollHeight - from.height);
+  }, [assets]);
+
+  // Near the top of the page with months above: load the next one (also right after a jump).
+  useEffect(() => {
+    if (!newerMonth || !assets) return;
+    const check = () => {
+      if (window.scrollY < 800) void loadNewer();
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [newerMonth, assets, loadNewer]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -224,16 +299,6 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
         )}
       </form>
       {months && !searching && <TimelineScrubber list={months} active={activeMonth} onJump={jumpTo} />}
-      {anchor && !searching && (
-        <p className="timeline-anchor">
-          {t("gallery:scrubber.from", {
-            when: anchor.month === UNDATED ? t("common:unknownDate") : formatMonthKey(anchor.month),
-          })}{" "}
-          <button type="button" className="link-button" onClick={() => setAnchor(null)}>
-            {t("gallery:scrubber.latest")}
-          </button>
-        </p>
-      )}
       {assets && assets.length > 0 && !selecting && (
         <div className="select-toggle">
           <button type="button" onClick={() => setSelecting(true)}>

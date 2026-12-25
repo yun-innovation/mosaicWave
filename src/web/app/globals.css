@@ -1424,12 +1424,6 @@ main.app-main {
   background: var(--accent);
 }
 
-.timeline-anchor {
-  margin: 0 0 0.75rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
 .link-button {
   background: none;
   border: 0;
