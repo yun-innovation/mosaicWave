@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from typing import Literal
 
@@ -9,6 +10,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from starlette.requests import ClientDisconnect
 
 from mosaicwave.api.errors import ApiError
 from mosaicwave.auth.deps import library_session, require_user, require_user_brief
@@ -16,6 +18,8 @@ from mosaicwave.library import uploads
 from mosaicwave.library.ownership import ensure_user_library
 from mosaicwave.library.query import AssetOut, asset_to_out
 from mosaicwave.models import User
+
+_log = logging.getLogger(__name__)
 
 router = APIRouter(tags=["uploads"])
 
@@ -207,7 +211,14 @@ async def patch_upload(
             declared = request.headers.get("content-length", "")
             if declared.isdigit() and have + int(declared) > meta.size:
                 raise uploads.UploadError(400, "upload_too_long", "more bytes than the declared size", {"size": meta.size})
-            written = await uploads.append(folder, meta, have, request.stream())
+            try:
+                written = await uploads.append(folder, meta, have, request.stream())
+            except ClientDisconnect:
+                # The client left mid-chunk (screen locked, Wi-Fi gone, tab closed). What arrived is kept and the
+                # client asks for the offset again, so this is not an error.
+                uploads.touch(folder, meta)
+                _log.info("upload %s: client disconnected at offset %d of %d", meta.id, uploads.offset_of(folder, meta.id), meta.size)
+                return _open_out(folder, meta)
             uploads.touch(folder, meta)
             if have + written < meta.size:
                 out = _open_out(folder, meta)
