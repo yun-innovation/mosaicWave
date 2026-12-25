@@ -75,6 +75,7 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
   const epoch = useRef(0);
   const loadingNewer = useRef(false);
   const newerFailed = useRef(false);
+  const prepended = useRef(new Set<string>());
   // Page height and scroll position from just before months were put above, to keep the view where it was.
   const shift = useRef<{ height: number; y: number } | null>(null);
   const zone = chosenTimeZone(); // changes re-render this view: applyTimeZone emits the language event
@@ -120,6 +121,7 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
         if (!cursor) {
           epoch.current += 1;
           newerFailed.current = false;
+          prepended.current.clear();
           setTopMonth(anchorMonth);
         }
       } catch (err: unknown) {
@@ -139,7 +141,8 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
 
   // Loads every photo of `newerMonth` (all its pages, so it joins the list without a gap) and puts it above.
   const loadNewer = useCallback(async () => {
-    if (!newerMonth || loadingNewer.current || newerFailed.current) return;
+    // `prepended` stops a scroll event that arrives before the page re-renders from loading the same month twice.
+    if (!newerMonth || loadingNewer.current || newerFailed.current || prepended.current.has(newerMonth)) return;
     loadingNewer.current = true;
     const started = epoch.current;
     try {
@@ -164,7 +167,12 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
         if (epoch.current !== started) return; // a newer first page replaced the list meanwhile
       } while (cursor);
       shift.current = { height: document.documentElement.scrollHeight, y: window.scrollY };
-      setAssets((prev) => (prev ? [...items, ...prev] : prev));
+      prepended.current.add(newerMonth);
+      setAssets((prev) => {
+        if (!prev) return prev;
+        const have = new Set(prev.map((asset) => asset.id));
+        return [...items.filter((asset) => !have.has(asset.id)), ...prev];
+      });
       setTopMonth(newerMonth);
     } catch {
       newerFailed.current = true;
