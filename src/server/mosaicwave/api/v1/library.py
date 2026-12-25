@@ -61,7 +61,7 @@ from mosaicwave.library.thumbs import (
 from mosaicwave.models import Asset, Job, Source, User, iso_utc
 from mosaicwave.storage.blobstore import BlobStore
 from mosaicwave.library.takeoutpush import MAX_PUSH_BYTES, write_upload_async
-from mosaicwave.storage.errors import InvalidPath, NotSupported
+from mosaicwave.storage.errors import InvalidPath, NotSupported, PermissionDenied
 from mosaicwave.storage.errors import NotFound as StoreNotFound
 
 MAX_UPLOAD_BYTES = 512 * 1024 * 1024
@@ -709,7 +709,7 @@ def delete_asset(
         raise ApiError(400, "delete_folder_only", "only photos in your own library can be deleted")
     try:
         remove_photo(session, asset, filestore_for_source(source), request.app.state.blob_store)
-    except OSError as exc:
+    except (OSError, PermissionDenied) as exc:  # a file another process holds open (Windows) is PermissionDenied
         _log.warning("could not delete %s: %s", asset.relative_path, exc)
         raise ApiError(409, "asset_delete_failed", "the file could not be deleted") from exc
     return {"status": "ok"}

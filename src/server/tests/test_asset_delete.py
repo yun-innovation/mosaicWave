@@ -13,6 +13,7 @@ from sqlalchemy import select, update
 from authutil import authed_client, library_dir, library_session, scan_library
 from mosaicwave.config import Settings
 from mosaicwave.models import Album, AlbumAsset, Asset
+from mosaicwave.storage.errors import PermissionDenied
 
 NAMES = ["a/one.jpg", "a/two.jpg", "three.jpg"]
 
@@ -102,6 +103,20 @@ def test_a_file_that_cannot_be_deleted_changes_nothing(tmp_path: Path, monkeypat
         raise PermissionError("read-only")
 
     monkeypatch.setattr("mosaicwave.storage.filestore.LocalFileStore.delete", refuse)
+    res = client.delete(f"/api/v1/assets/{victim}")
+    assert res.status_code == 409 and res.json()["code"] == "asset_delete_failed"
+    assert (folder / "three.jpg").exists()
+    assert client.get(f"/api/v1/assets/{victim}").status_code == 200
+
+
+def test_a_file_held_open_by_another_process_answers_409(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    client, folder, _ = _library(tmp_path)
+    victim = _ids(client)["three.jpg"]
+
+    def locked(self, rel):  # type: ignore[no-untyped-def]
+        raise PermissionDenied("[WinError 32] file is being used by another process")
+
+    monkeypatch.setattr("mosaicwave.storage.filestore.LocalFileStore.delete", locked)
     res = client.delete(f"/api/v1/assets/{victim}")
     assert res.status_code == 409 and res.json()["code"] == "asset_delete_failed"
     assert (folder / "three.jpg").exists()
