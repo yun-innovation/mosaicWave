@@ -143,7 +143,7 @@ export function formatMonth(key: string): string {
  */
 export function monthEndInstant(month: string): string {
   const [year, number] = month.split("-").map(Number);
-  return startOfDay(year, number, 1); // `number` is 1-based, so this is the first of the next month
+  return startOfDay(year, number + 1, 1); // startOfDay takes a 1-based month and rolls December over into January
 }
 
 /** The instant a calendar day starts in the zone this page shows; `day` may overflow ("2026-03-32" is April 1). */
