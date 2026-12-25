@@ -99,6 +99,36 @@ def test_resume_after_a_break_and_wrong_offset(tmp_path: Path) -> None:
     assert last.json()["state"] == "done"
 
 
+def test_a_client_that_drops_mid_chunk_keeps_what_arrived_and_is_no_error(tmp_path: Path, monkeypatch, caplog) -> None:  # type: ignore[no-untyped-def]
+    import logging
+
+    from starlette.requests import ClientDisconnect
+
+    client, _ = _setup(tmp_path)
+    data = _jpeg(30, "2018:05:06 07:08:09")
+    upload = _start(client, "drop.jpg", data).json()["id"]
+    half = len(data) // 2
+    real_append = uploads.append
+
+    async def drop(folder, meta, start, chunks):  # type: ignore[no-untyped-def]
+        async def part():  # type: ignore[no-untyped-def]
+            yield data[start:half]
+            raise ClientDisconnect()
+
+        return await real_append(folder, meta, start, part())
+
+    monkeypatch.setattr(uploads, "append", drop)
+    with caplog.at_level(logging.INFO, logger="mosaicwave.api.v1.uploads"):
+        res = _patch(client, upload, data, 0)
+    assert res.status_code == 200 and res.json()["offset"] == half  # what arrived is kept
+    assert not [rec for rec in caplog.records if rec.levelno >= logging.ERROR]
+    assert client.head(f"/api/v1/uploads/{upload}").headers["Upload-Offset"] == str(half)
+
+    monkeypatch.setattr(uploads, "append", real_append)
+    last = _patch(client, upload, data[half:], half)  # the client resumes from the offset
+    assert last.json()["state"] == "done"
+
+
 def test_create_is_idempotent_per_hash(tmp_path: Path) -> None:
     client, _ = _setup(tmp_path)
     data = _jpeg(30)
