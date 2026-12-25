@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from mosaicwave.api.errors import ApiError, wrapped
 from mosaicwave.auth.access import can_use_source, granted_source_ids
-from mosaicwave.auth.deps import get_library_session, require_admin, require_user, require_user_brief
+from mosaicwave.auth.deps import library_session, require_admin, require_user, require_user_brief
 from mosaicwave.config import Settings
 from mosaicwave.db import get_session, sqlite_locked
 from mosaicwave.i18n import current_language, warning_text
@@ -418,7 +418,7 @@ def _count_live(session: Session, source_id: str) -> int:
 @router.get("/assets", response_model=AssetListOut)
 def get_assets(
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
     limit: int = Query(50, ge=1, le=200),
     cursor: str | None = None,
@@ -454,7 +454,7 @@ def get_assets(
 @router.get("/assets/months", response_model=MonthsOut)
 def get_asset_months(
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
     album_id: str | None = None,
     time_zone: str | None = Query(None, description="IANA zone to group months in; default is the account's saved zone, else UTC"),
@@ -528,7 +528,7 @@ def _album_http_error(exc: Exception) -> None:
 @router.get("/albums", response_model=list[AlbumOut])
 def get_albums(
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> list[AlbumOut]:
     _own_library(request, session, user)
@@ -539,7 +539,7 @@ def get_albums(
 def post_album(
     body: AlbumCreateIn,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> AlbumOut:
     lib = _own_library(request, session, user)
@@ -557,7 +557,7 @@ def post_album(
 def get_album_one(
     album_id: str,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> AlbumOut:
     _own_library(request, session, user)
@@ -573,7 +573,7 @@ def patch_album_one(
     album_id: str,
     body: AlbumPatchIn,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> AlbumOut:
     _own_library(request, session, user)
@@ -595,7 +595,7 @@ def patch_album_one(
 def delete_album_one(
     album_id: str,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
     base_rev: int | None = Query(default=None, ge=0),
 ) -> dict:
@@ -616,7 +616,7 @@ def post_album_assets(
     album_id: str,
     body: AlbumAssetsIn,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> AlbumOut:
     _own_library(request, session, user)
@@ -641,7 +641,7 @@ def delete_album_asset(
     album_id: str,
     asset_id: str,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
     base_rev: int | None = Query(default=None, ge=0),
 ) -> dict:
@@ -660,7 +660,7 @@ def delete_album_asset(
 @router.get("/sync/changes", response_model=SyncChangesOut)
 def get_sync_changes(
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
     since_rev: int = Query(0, ge=0),
     cursor: str | None = None,
@@ -682,7 +682,7 @@ def get_sync_changes(
 @router.get("/assets/{asset_id}", response_model=AssetOut)
 def get_asset(
     asset_id: str,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> AssetOut:
     asset, _source = _live_asset(session, asset_id, user)
@@ -696,7 +696,7 @@ _THUMB_RETRY_CACHE = {"Cache-Control": "private, max-age=0, must-revalidate"}
 def delete_asset(
     asset_id: str,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> dict:
     """Delete one photo: its file and thumbnails go, albums lose it, and a tombstone keeps its hash.
@@ -719,7 +719,7 @@ def delete_asset(
 def get_asset_thumb(
     asset_id: str,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> Response:
     asset, source = _live_asset(session, asset_id, user)
@@ -763,7 +763,7 @@ def get_asset_thumb(
 def get_asset_preview(
     asset_id: str,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> Response:
     asset, source = _live_asset(session, asset_id, user)
@@ -786,7 +786,7 @@ def get_asset_preview(
 def get_asset_file(
     asset_id: str,
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
     download: bool = Query(False),
 ) -> Response:
@@ -808,7 +808,7 @@ def get_asset_file(
 def post_asset(
     source_id: str = Form(...),
     file: UploadFile = File(...),
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> AssetOut:
     source = _live_source(session, source_id)
@@ -853,7 +853,7 @@ def post_asset(
 @router.post("/thumbs/generate", response_model=ImportOut)
 def post_thumbs_generate(
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> ImportOut:
     lib = _own_library(request, session, user)
@@ -868,7 +868,7 @@ def post_thumbs_generate(
 @router.get("/sources", response_model=list[SourceOut])
 def get_sources(
     request: Request,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> list[SourceOut]:
     lib = _own_library(request, session, user)
@@ -899,7 +899,7 @@ def delete_source(
 def scan_source(
     request: Request,
     source_id: str,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> SourceOut:
     lib = _own_library(request, session, user)
@@ -1025,7 +1025,7 @@ def get_job_events(
 def post_takeout(
     request: Request,
     body: TakeoutImportIn | None = None,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> ImportOut:
     raw = _takeout_raw_path(request, body)
@@ -1076,7 +1076,7 @@ def _declared_size(request: Request) -> int | None:
 def start_takeout_push(
     request: Request,
     body: TakeoutPushStartIn | None = None,
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> ImportOut:
     _own_library(request, session, user)

@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from mosaicwave.api.errors import ApiError
-from mosaicwave.auth.deps import get_library_session, require_user, require_user_brief
+from mosaicwave.auth.deps import library_session, require_user, require_user_brief
 from mosaicwave.library import uploads
 from mosaicwave.library.ownership import ensure_user_library
 from mosaicwave.library.query import AssetOut, asset_to_out
@@ -81,7 +81,7 @@ def _headers(out: UploadOut) -> dict[str, str]:
 def check_uploads(
     body: CheckIn,
     user: User = Depends(require_user),
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
 ) -> CheckOut:
     try:
         hashes = [uploads.normalize_hash(item.content_hash) for item in body.items]
@@ -100,7 +100,7 @@ def create_upload(
     request: Request,
     response: Response,
     user: User = Depends(require_user),
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
 ) -> UploadOut:
     try:
         digest = uploads.normalize_hash(body.content_hash)

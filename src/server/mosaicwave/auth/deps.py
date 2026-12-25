@@ -99,6 +99,11 @@ def get_library_session(
         session.close()
 
 
+# scope="function": the commit above happens before the answer is sent. With the default scope it runs
+# after, and a client that reloads the list on the answer (the web does) could read the old data.
+library_session = Depends(get_library_session, scope="function")
+
+
 def require_admin(user: User = Depends(require_user)) -> User:
     if user.role != "admin":
         raise ApiError(403, "admin_only", "admin only")

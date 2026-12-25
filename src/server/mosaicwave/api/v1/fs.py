@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from mosaicwave.api.errors import ApiError, wrapped
-from mosaicwave.auth.deps import get_library_session, require_user
+from mosaicwave.auth.deps import library_session, require_user
 from mosaicwave.export import export_user_dir
 from mosaicwave.libbackup import user_backup_dir
 from mosaicwave.library.fsbrowse import list_host_dir
@@ -44,7 +44,7 @@ def fs_list(
     request: Request,
     path: str | None = Query(default=None),
     kind: str = Query(default="takeout", pattern="^(takeout|backup)$"),
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
     user: User = Depends(require_user),
 ) -> FsListOut:
     """Browse host folders. Listing does not move the library or write config.

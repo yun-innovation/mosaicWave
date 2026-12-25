@@ -123,6 +123,38 @@ def test_a_file_held_open_by_another_process_answers_409(tmp_path: Path, monkeyp
     assert client.get(f"/api/v1/assets/{victim}").status_code == 200
 
 
+def test_the_change_is_committed_before_the_answer_is_sent(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A client that reloads the list on the answer (the web does) must see the delete."""
+    from sqlalchemy.orm import Session
+
+    client, _folder, _ = _library(tmp_path)
+    victim = _ids(client)["three.jpg"]
+    events: list[str] = []
+    real_commit = Session.commit
+
+    def commit(self):  # type: ignore[no-untyped-def]
+        if any(isinstance(row, Asset) for row in self.dirty):  # the library session, not the site one
+            events.append("commit")
+        return real_commit(self)
+
+    monkeypatch.setattr(Session, "commit", commit)
+    inner = client.app
+
+    async def spy_app(scope, receive, send):  # type: ignore[no-untyped-def]
+        async def spy_send(message):  # type: ignore[no-untyped-def]
+            if scope["type"] == "http" and scope["method"] == "DELETE" and message["type"] == "http.response.start":
+                events.append("response")
+            await send(message)
+
+        await inner(scope, receive, spy_send)
+
+    spy = TestClient(spy_app)
+    spy.cookies.update(client.cookies)
+    assert spy.delete(f"/api/v1/assets/{victim}").status_code == 200
+    assert "response" in events
+    assert "commit" not in events[events.index("response") :]  # nothing is committed after the answer left
+
+
 def test_needs_a_session_and_other_people_get_404(tmp_path: Path) -> None:
     client, _folder, _ = _library(tmp_path)
     victim = _ids(client)["three.jpg"]
