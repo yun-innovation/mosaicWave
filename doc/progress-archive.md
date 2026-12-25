@@ -328,3 +328,4 @@ Tick when the **exit criteria** for that item are met. Phase order: [roadmap.md]
 | 2026-12-25 | Work | Delete and list freshness: a library change is saved before the answer is sent (a list reload right after a delete or upload saw the old list on a QNAP); a locked file answers 409 instead of 500; originals are read chunk by chunk so a paused player does not block deleting; FastAPI 0.121 or newer |
 | 2026-12-26 | Work | An upload chunk cut off by the client is logged as an info line and answered with the kept offset, not an error with a traceback |
 | 2026-12-26 | Work | Timeline scrubber: a month jump starts at the newest photo of the chosen month; it started one month early |
+| 2026-12-26 | Work | Web timeline scrubber: after a jump to a month, scrolling up loads the newer months above it (taken_from and taken_to per month, scroll position kept); the Showing and Back to newest line is removed |

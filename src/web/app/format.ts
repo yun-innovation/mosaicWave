@@ -137,6 +137,12 @@ export function formatMonth(key: string): string {
   );
 }
 
+/** The instant `month` ("2026-03") begins in the display zone, as ISO 8601 UTC. */
+export function monthStartInstant(month: string): string {
+  const [year, number] = month.split("-").map(Number);
+  return startOfDay(year, number, 1);
+}
+
 /**
  * The instant the month after `month` ("2026-03") begins in the display zone, as ISO 8601 UTC.
  * `GET /assets?before=` with it starts the timeline at the newest photo of `month`.
