@@ -58,17 +58,33 @@ def _iter_file(
     length: int | None,
 ) -> Iterator[bytes]:
     remaining = length
+    pos = start
+    # A seekable file is opened again for each chunk and closed before the chunk is sent, so a paused or
+    # abandoned player never keeps the original open (on Windows that blocks deleting it).
+    while remaining is None or remaining > 0:
+        n = CHUNK if remaining is None else min(CHUNK, remaining)
+        with store.open_read(rel) as handle:
+            if not handle.seekable():
+                break
+            handle.seek(pos)
+            chunk = handle.read(n)
+        if not chunk:
+            return
+        pos += len(chunk)
+        if remaining is not None:
+            remaining -= len(chunk)
+        yield chunk
+    else:
+        return
+    # not seekable (a file inside a zip): one handle for the whole response
     with store.open_read(rel) as handle:
         if start:
-            if handle.seekable():
-                handle.seek(start)
-            else:
-                skipped = 0
-                while skipped < start:
-                    data = handle.read(min(CHUNK, start - skipped))
-                    if not data:
-                        break
-                    skipped += len(data)
+            skipped = 0
+            while skipped < start:
+                data = handle.read(min(CHUNK, start - skipped))
+                if not data:
+                    break
+                skipped += len(data)
         while remaining is None or remaining > 0:
             n = CHUNK if remaining is None else min(CHUNK, remaining)
             chunk = handle.read(n)
