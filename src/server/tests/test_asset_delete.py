@@ -13,6 +13,7 @@ from sqlalchemy import select, update
 from authutil import authed_client, library_dir, library_session, scan_library
 from mosaicwave.config import Settings
 from mosaicwave.models import Album, AlbumAsset, Asset
+from mosaicwave.storage.errors import PermissionDenied
 
 NAMES = ["a/one.jpg", "a/two.jpg", "three.jpg"]
 
@@ -106,6 +107,52 @@ def test_a_file_that_cannot_be_deleted_changes_nothing(tmp_path: Path, monkeypat
     assert res.status_code == 409 and res.json()["code"] == "asset_delete_failed"
     assert (folder / "three.jpg").exists()
     assert client.get(f"/api/v1/assets/{victim}").status_code == 200
+
+
+def test_a_file_held_open_by_another_process_answers_409(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    client, folder, _ = _library(tmp_path)
+    victim = _ids(client)["three.jpg"]
+
+    def locked(self, rel):  # type: ignore[no-untyped-def]
+        raise PermissionDenied("[WinError 32] file is being used by another process")
+
+    monkeypatch.setattr("mosaicwave.storage.filestore.LocalFileStore.delete", locked)
+    res = client.delete(f"/api/v1/assets/{victim}")
+    assert res.status_code == 409 and res.json()["code"] == "asset_delete_failed"
+    assert (folder / "three.jpg").exists()
+    assert client.get(f"/api/v1/assets/{victim}").status_code == 200
+
+
+def test_the_change_is_committed_before_the_answer_is_sent(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A client that reloads the list on the answer (the web does) must see the delete."""
+    from sqlalchemy.orm import Session
+
+    client, _folder, _ = _library(tmp_path)
+    victim = _ids(client)["three.jpg"]
+    events: list[str] = []
+    real_commit = Session.commit
+
+    def commit(self):  # type: ignore[no-untyped-def]
+        if any(isinstance(row, Asset) for row in self.dirty):  # the library session, not the site one
+            events.append("commit")
+        return real_commit(self)
+
+    monkeypatch.setattr(Session, "commit", commit)
+    inner = client.app
+
+    async def spy_app(scope, receive, send):  # type: ignore[no-untyped-def]
+        async def spy_send(message):  # type: ignore[no-untyped-def]
+            if scope["type"] == "http" and scope["method"] == "DELETE" and message["type"] == "http.response.start":
+                events.append("response")
+            await send(message)
+
+        await inner(scope, receive, spy_send)
+
+    spy = TestClient(spy_app)
+    spy.cookies.update(client.cookies)
+    assert spy.delete(f"/api/v1/assets/{victim}").status_code == 200
+    assert "response" in events
+    assert "commit" not in events[events.index("response") :]  # nothing is committed after the answer left
 
 
 def test_needs_a_session_and_other_people_get_404(tmp_path: Path) -> None:

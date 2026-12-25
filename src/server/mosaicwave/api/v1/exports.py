@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from mosaicwave import export
 from mosaicwave.api.errors import ApiError
 from mosaicwave.api.v1.library import ImportOut, _busy_error, _job_out
-from mosaicwave.auth.deps import get_library_session, require_user
+from mosaicwave.auth.deps import library_session, require_user
 from mosaicwave.jobtext import localized_warnings
 from mosaicwave.library.importjob import ImportBusy, ImportJobRunner
 from mosaicwave.models import Asset, User
@@ -76,7 +76,7 @@ def post_my_export(
     body: ExportIn,
     request: Request,
     user: User = Depends(require_user),
-    session: Session = Depends(get_library_session),
+    session: Session = library_session,
 ) -> ImportOut:
     """Start an export job: your whole library, some albums, or some photos."""
     album_ids = list(dict.fromkeys(body.album_ids))
