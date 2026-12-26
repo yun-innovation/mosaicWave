@@ -1,6 +1,6 @@
 # mosaicWave documentation
 
-> **AI-assisted project.** mosaicWave was built with [Cursor](https://cursor.com) and AI assistance, under the direction and review of the maintainer. The code, tests and these docs were largely AI-written. Treat it as v0.1 software: review it before exposing it to the internet, and keep your own backups.
+> **AI-assisted project.** mosaicWave was built with [Grok Build](https://grok.com/product/build) and AI assistance, under the direction and review of the maintainer. The code, tests and these docs were largely AI-written. Treat it as v0.1 software: review it before exposing it to the internet, and keep your own backups.
 
 mosaicWave is a **multi-platform** photo/video library: a **Python API**, a **web client**, and the same API for a future **mobile** client. Install as a **QNAP QPKG** or run **standalone** on Windows or Linux.
 

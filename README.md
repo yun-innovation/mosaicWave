@@ -1,6 +1,6 @@
 # mosaicWave
 
-> **AI-assisted project.** mosaicWave was built with [Cursor](https://cursor.com) and AI assistance, under the direction and review of the maintainer. The code, tests and docs were largely AI-written. Treat it as v0.1 software: review it before exposing it to the internet, and keep your own backups.
+> **AI-assisted project.** mosaicWave was built with [Grok Build](https://grok.com/product/build) and AI assistance, under the direction and review of the maintainer. The code, tests and docs were largely AI-written. Treat it as v0.1 software: review it before exposing it to the internet, and keep your own backups.
 
 A self-hosted, multi-platform photo and video library: a Python API, a static web client, and one `/api/v1` that a future mobile client can share.
 
