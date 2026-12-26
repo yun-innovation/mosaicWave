@@ -14,8 +14,8 @@ type Props = {
   /** Album the asset was opened from; enables Remove from album. */
   albumId: string | null;
   onClose: () => void;
-  /** Album membership changed; `removed` means the asset left the open album. */
-  onChanged: (removed: boolean) => void;
+  /** Something changed; `removed` means the asset left the open list, and `removedIds` are the ones that did. */
+  onChanged: (removed: boolean, removedIds?: string[]) => void;
 };
 
 export function AssetViewer({ asset, albums, albumId, onClose, onChanged }: Props) {
@@ -69,7 +69,7 @@ export function AssetViewer({ asset, albums, albumId, onClose, onChanged }: Prop
       setNotice({ text: await readDetail(res), ok: false });
       return;
     }
-    onChanged(true);
+    onChanged(true, [asset.id]);
   }
 
   async function removeFromAlbum() {
@@ -80,7 +80,7 @@ export function AssetViewer({ asset, albums, albumId, onClose, onChanged }: Prop
       setNotice({ text: await readDetail(res), ok: false });
       return;
     }
-    onChanged(true);
+    onChanged(true, [asset.id]);
   }
 
   return (
