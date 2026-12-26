@@ -21,8 +21,8 @@ type Props = {
   onSelectShown: () => void;
   onClear: () => void;
   onDone: () => void;
-  /** Album membership changed; `removed` means photos left the open album. */
-  onChanged: (removed: boolean) => void;
+  /** Something changed; `removed` means photos left the open list, and `removedIds` are the ones that did. */
+  onChanged: (removed: boolean, removedIds?: string[]) => void;
 };
 
 export function SelectionBar({ ids, shownCount, albums, albumId, onSelectShown, onClear, onDone, onChanged }: Props) {
@@ -93,7 +93,7 @@ export function SelectionBar({ ids, shownCount, albums, albumId, onSelectShown, 
     if (!albumId || none) return;
     setBusy(true);
     setNotice(null);
-    let removed = 0;
+    const removed: string[] = [];
     try {
       for (const id of ids) {
         const res = await apiFetch(`/api/v1/albums/${albumId}/assets/${id}`, { method: "DELETE" });
@@ -101,12 +101,12 @@ export function SelectionBar({ ids, shownCount, albums, albumId, onSelectShown, 
           setNotice({ text: await readDetail(res), ok: false });
           break;
         }
-        removed += 1;
+        removed.push(id);
       }
     } finally {
       setBusy(false);
     }
-    if (removed > 0) onChanged(true);
+    if (removed.length > 0) onChanged(true, removed);
   }
 
   async function deleteSelected() {
@@ -114,7 +114,7 @@ export function SelectionBar({ ids, shownCount, albums, albumId, onSelectShown, 
     if (!window.confirm(t("gallery:select.deleteConfirm", { count: ids.length }))) return;
     setBusy(true);
     setNotice(null);
-    let gone = 0;
+    const gone: string[] = [];
     try {
       for (const id of ids) {
         const res = await apiFetch(`/api/v1/assets/${id}`, { method: "DELETE" });
@@ -122,12 +122,12 @@ export function SelectionBar({ ids, shownCount, albums, albumId, onSelectShown, 
           setNotice({ text: await readDetail(res), ok: false });
           break;
         }
-        gone += 1; // a 404 means it was already gone
+        gone.push(id); // a 404 means it was already gone
       }
     } finally {
       setBusy(false);
     }
-    if (gone > 0) onChanged(true);
+    if (gone.length > 0) onChanged(true, gone);
   }
 
   return (

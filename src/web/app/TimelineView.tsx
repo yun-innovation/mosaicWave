@@ -60,6 +60,8 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
   // months above it one by one; null = the list starts at the newest photo, so there is nothing above.
   const [topMonth, setTopMonth] = useState<string | null>(null);
   const [months, setMonths] = useState<MonthsList | null>(null);
+  // Bumped when photos were removed from the list in place, so the scrubber counts are read again.
+  const [monthsRev, setMonthsRev] = useState(0);
   const [activeMonth, setActiveMonth] = useState<string | null>(null);
   // What the search row shows (draft) and what the list is using (applied, set on Search).
   const [draft, setDraft] = useState({ q: "", from: "", to: "" });
@@ -210,7 +212,22 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
       .then(async (res) => setMonths(res.ok ? ((await res.json()) as MonthsList) : null))
       .catch(() => setMonths(null)); // no scrubber is better than an error: the list still works
     return () => ctrl.abort();
-  }, [albumId, libraryRev, zone.zone, zone.dst]);
+  }, [albumId, libraryRev, monthsRev, zone.zone, zone.dst]);
+
+  // Photos left the list (deleted, or removed from this album). They are dropped from what is loaded and
+  // nothing else changes, so the page stays where it is; reloading from the scrubber's start would jump back.
+  // If nothing is left to show, load again (the cursor may still lead to more).
+  function removeFromList(ids: string[]) {
+    const gone = new Set(ids);
+    const left = (assets ?? []).filter((asset) => !gone.has(asset.id));
+    if (left.length === 0) {
+      onLibraryChanged();
+      return;
+    }
+    setAssets(left);
+    setMonthsRev((n) => n + 1);
+    onAlbumsChanged();
+  }
 
   // Which month the top of the page is in, so the scrubber can show where you are.
   const shown = assets ? `${assets[0]?.id ?? ""}:${assets.length}` : "";
@@ -326,10 +343,11 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
             setSelecting(false);
             setPicked([]);
           }}
-          onChanged={(removed) => {
+          onChanged={(removed, removedIds) => {
             if (removed) {
               setPicked([]);
-              onLibraryChanged();
+              if (removedIds) removeFromList(removedIds);
+              else onLibraryChanged();
             } else {
               onAlbumsChanged();
             }
@@ -392,10 +410,11 @@ export function TimelineView({ albumId, albums, libraryRev, onAlbumsChanged, onL
           albums={albums}
           albumId={albumId}
           onClose={closeViewer}
-          onChanged={(removed) => {
+          onChanged={(removed, removedIds) => {
             if (removed) {
               setSelected(null);
-              onLibraryChanged();
+              if (removedIds) removeFromList(removedIds);
+              else onLibraryChanged();
             } else {
               onAlbumsChanged();
             }
