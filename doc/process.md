@@ -120,7 +120,7 @@ Same app as MSI. Staging and pack:
 ## Tooling notes (this project)
 
 - Develop on **Windows** (a supported standalone host). `publish-qpkg` stages the tree; `pack-qpkg` runs `qbuild` via WSL. Once: `scripts\get-qdk.cmd` → `tools\`, then **WSL** `apt-get install` ([deployment.md](deployment.md)).
-- GitHub is `origin` (`yun-innovation/mosaicWave`). Do not require Cursor Origin for daily push.
+- GitHub is `origin` (`yun-innovation/mosaicWave`). Do not require Origin for daily push.
 - TLS/proxy settings are environment-specific; document ports per host when packaging exists.
 
 ## Decision log (lightweight)
