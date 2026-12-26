@@ -329,3 +329,4 @@ Tick when the **exit criteria** for that item are met. Phase order: [roadmap.md]
 | 2026-12-26 | Work | An upload chunk cut off by the client is logged as an info line and answered with the kept offset, not an error with a traceback |
 | 2026-12-26 | Work | Timeline scrubber: a month jump starts at the newest photo of the chosen month; it started one month early |
 | 2026-12-26 | Work | Web timeline scrubber: after a jump to a month, scrolling up loads the newer months above it (taken_from and taken_to per month, scroll position kept); the Showing and Back to newest line is removed |
+| 2026-12-26 | Decision | Milestone 17 added (planned, later; scope only): photo details (EXIF) shown read-only, in three steps (server endpoint, web panel, mobile sheet); fields and open questions in `doc/exif.md` |
