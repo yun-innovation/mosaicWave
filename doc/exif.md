@@ -17,7 +17,7 @@ The server reads EXIF only to find the capture time (`taken_at`, with the record
 | Camera | make and model, lens |
 | Exposure | shutter speed, aperture, ISO, focal length, flash |
 | Image | width and height in pixels, orientation |
-| Place | latitude and longitude (see the open question on privacy) |
+| Place | latitude and longitude as plain text, to the library's owner (decided: shown in the first version) |
 | Video | duration, frame size, frame rate, video and audio codec |
 
 Nothing is edited: this is a read-only view. A missing field is left out, not shown as empty. A file with no metadata at all shows only the File group.
@@ -31,7 +31,7 @@ Nothing is edited: this is a read-only view. A missing field is left out, not sh
 ## Open questions (not decided)
 
 - **Read when asked, or stored at import?** Reading the original on demand needs no schema step and no backfill, but is slow for a large video or a file on a slow share. Storing the fields in the library database at import needs a schema step and a backfill for photos already imported, and grows the database.
-- **Place.** Show latitude and longitude only, or also a map link? A map link sends the position to a third party; it should be off by default or a plain copyable text. Whether the place is shown at all in the first version is for the owner to decide. Share links (milestone 11, deferred) must never expose it by default.
+- **Place: map link.** The place itself is shown (decided). Only the map link is open: it sends the position to a third party, so it should be off by default or opt-in, and the plain coordinates stay copyable. Share links (milestone 11, deferred) must not expose the place unless the owner turns it on.
 - **Which formats and tools.** HEIC and RAW, and how video metadata is read (container atoms, or a tool such as `ffprobe`, which is a new dependency on a NAS).
 - **Odd files.** Missing, damaged or very large metadata blocks, and fields that disagree with the file (a wrong orientation, a zero size). The reader must never fail the request for one bad tag.
 - **Privacy of the rest.** Some files carry the owner's name, the device serial number or editing software. Decide which fields are left out.
