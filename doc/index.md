@@ -96,7 +96,7 @@ If the session was Q&A only with no edits, steps 2–3 are “N/A” — one-lin
 | [FileStore later](filestore-later.md) | BYO Drive/OneDrive/iCloud — **not a milestone** |
 | [Process](process.md) | API-first loop, git, QPKG / standalone |
 | [Naming](naming.md) | Product string, data dirs, env keys, branches, packages |
-| [Grok Build setup](grok-build-setup.md) | Optional developer setup: the `grok-helper` user subagent and the User Rule that delegates routine work to it |
+| [Grok Build setup](grok-build-setup.md) | What each `.cursor/rules` file does; optional `grok-helper` user subagent and the User Rule that delegates routine work to it |
 | [Mobile clients](mobile.md) | Milestone 14 design note: Flutter, separate private repo, what this repo must publish, order of work |
 | [Accounts across platforms](accounts-and-platforms.md) | Milestone 15 (planned, later): why moving between QNAP and standalone locks users out, the `provider` field, options and open questions |
 | [Event log](event-log.md) | Milestone 16 (planned, later): record backup, restore, id reset, maintenance and other events in Activity; scope and open questions |

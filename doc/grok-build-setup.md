@@ -1,8 +1,28 @@
-# Grok Build setup: the grok-helper subagent
+# Grok Build setup: project rules and the grok-helper subagent
 
-Optional, per-developer setup. It lets the agent hand routine work (searches, file reading, unit tests, boilerplate) to a second model. It has two parts: a **user subagent** file and a **User Rule**. Neither is needed to build or run mosaicWave, and neither syncs through git, so repeat both steps on every machine.
+## Project rules
 
-## 1. Create the subagent
+The agent rules for this repository are in `.cursor/rules/`. They are committed to git, so a clone already has them and there is nothing to set up.
+
+| File | When it loads | What it does |
+| --- | --- | --- |
+| `mosaicwave-status.mdc` | Always | Current milestone, next step and constraints. Updated as work ships |
+| `docs-before-code.mdc` | Always | Read `doc/index.md` and the task doc before opening source |
+| `plan-before-code.mdc` | Always | Submit a short plan and wait for **go** or **replan** before editing |
+| `bulk-ship.mdc` | Always | Commit locally on one topic branch; push and open a pull request only when asked |
+| `no-personal-info.mdc` | Always | Keep personal and lab identifiers out of this public repository |
+| `i18n.mdc` | Files under `src/web/` or `src/server/mosaicwave/` | Every user-facing string and format goes through i18n (`en`, `zh-Hant`, `zh-Hans`) |
+| `schema.mdc` | Server models, `schema/` and `library/dbs.py` | Every `library.db` schema change is a numbered upgrade step |
+
+`AGENTS.md` in the repository root points agents to the same rules and to `doc/index.md`.
+
+Each file starts with a header that decides when it loads: `alwaysApply: true` for every chat, or `globs` for matching files only. To change a rule, edit its file and ship it like any other change. Keep the table above in step when a rule is added or removed.
+
+## The grok-helper subagent
+
+The rest of this page is optional, per-developer setup. It lets the agent hand routine work (searches, file reading, unit tests, boilerplate) to a second model. It has two parts: a **user subagent** file and a **User Rule**. Neither is needed to build or run mosaicWave, and neither syncs through git, so repeat both steps on every machine.
+
+### 1. Create the subagent
 
 Save the block below as `grok-helper.md` in your user agents folder. Create the folder if it does not exist.
 
@@ -50,7 +70,7 @@ Do not paste whole files or long logs.
 
 A project subagent with the same name (`.cursor/agents/grok-helper.md` in a repository) takes precedence over this one.
 
-## 2. Add the User Rule
+### 2. Add the User Rule
 
 Open **Customize** in the sidebar, go to **Rules**, add a User Rule with this text and save:
 
@@ -62,14 +82,14 @@ The last sentence matters here: this repository requires a plan and a **go** bef
 
 User Rules apply to every project. Project rules (`.cursor/rules/*.mdc`) apply to one repository and take precedence when the two disagree.
 
-## 3. Check that it works
+### 3. Check that it works
 
 1. Start a new chat.
 2. Ask for something broad, for example: "use grok-helper to find every place that handles sign-in".
 3. A subagent task card should appear. It shows which model ran.
 4. Open the usage dashboard to see which pool the request was charged to.
 
-## Limits
+### Limits
 
 - **Delegation is not guaranteed.** The rule is an instruction and the agent decides each time. Small jobs, such as reading one file, usually stay in the main thread.
 - **The model can be replaced.** `grok-4.7` has not been checked with a test run. Grok Build falls back to another model when the plan does not include the named one, a team admin blocks it, or a legacy request-based plan needs Max Mode. If the task card shows a different model, set `model` to an ID from the model list.
